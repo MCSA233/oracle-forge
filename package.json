@@ -1,0 +1,28 @@
+{
+  "name": "oracle-forge",
+  "version": "0.1.0",
+  "description": "Seal the original's behavior before any rewrite — sealed behavioral exams + differential oracle.",
+  "type": "module",
+  "bin": {
+    "oracle-forge": "bin/oracle-forge.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node scripts/demo.mjs",
+    "loc": "node scripts/loc.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "private": true,
+  "keywords": [
+    "oracle",
+    "differential-testing",
+    "rewrite",
+    "migration",
+    "agent",
+    "testing",
+    "verification"
+  ]
+}
