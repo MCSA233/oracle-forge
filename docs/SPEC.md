@@ -1,6 +1,6 @@
 # Oracle Forge v0.1–v0.2 — Behavioral Contract
 
-状态：v0.2.0（2026-12-24）。v0.2 只做同功能重构（源码非空行 936→456）；行为契约不变，36 个测试全过。
+状态：v0.2.1（2026-12-24）。v0.2 是同功能重构（源码非空行 936→457）；v0.2.1 修正大数标签歧义。CLI/MCP 行为契约不变；37 个测试全过。
 
 ## 1. 定位
 
@@ -24,7 +24,7 @@
 - 单 case 超时默认 2000ms；--timeout 合法范围 1..2147483647（Node 32-bit setTimeout 上限）。
 - stdout 上限 2 MiB；种子每行 ≤1 MiB（UTF-8 字节，不是字符数）、整文件 ≤8 MiB。
 - 嵌套深度上限 128 层：深过则 readSeeds 友好报错（exit 2）；runner 输出深过 → outcome too_deep。
-- **大数**：JSON 文本允许任意大小数字（如 1e400）。JS JSON.parse 会变 Infinity，JSON.stringify 会变 null，二者都危险。v0.1 用 JSON.parse 的 source-token reviver 把它记为带标签的 { "$number": "1e400" }，再以 JSON.rawJSON 传回 runner；绝不会变 null。Node ≥24。
+- **大数**：JSON 文本允许任意大小数字（如 1e400）。JS JSON.parse 会变 Infinity，JSON.stringify 会变 null，二者都危险。v0.2.1 用 JSON.parse source-token reviver 返回真正的 JSON.rawJSON token（JSON.isRawJSON），原样保存/传输；普通对象 {"$number":"1e400"} 不会被误当数字（v0.2.0 的标记歧义已修）。Node ≥24。
 - **runner 启动失败**：命令不存在、spawn error 等导致 setupError，seal/judge 以 exit 2 结束，不得录成普通 exit:1，也不得参与 PASS。
 - **拒绝空考卷**：seal 时若所有 case 的 expected 都是 ok:false，直接报错（exit 2），不写 exam。避免坏命令产生一张“同坏命令都能 PASS”的考卷。
 - stdin 提前关闭（候选秒退）必须被吞掉；judge 仍产出合法 JSON（F1 回归）。
@@ -107,7 +107,7 @@
 见 THREAT_MODEL.md。v0.1 不沙箱 runner；文档警示。不提供远程上传。exam 包含输入输出，敏感数据勿提交。
 Node 要求：>=24（JSON.rawJSON 与 JSON.parse source access）。
 
-## 10. 验收测试（当前 36 个，node --test 全绿）
+## 10. 验收测试（当前 37 个，node --test 全绿）
 
 见 tests；红队回归：
 - F1 300KB seed + 早退候选 → FAIL JSON、不崩（EPIPE）。
@@ -117,3 +117,4 @@ Node 要求：>=24（JSON.rawJSON 与 JSON.parse source access）。
 - F5 shrink budget/converged/exhausted 与 ≤400 runner calls。
 - F6 1 MiB 按 UTF-8 字节；F7 深 JSON 友好报错。
 - 篡改/错 seal → exit 2；EOF；MCP roundtrip。
+- 大数 rawJSON 防伪：普通对象 {"$number":"1e400"} 不可与 1e400 判等。

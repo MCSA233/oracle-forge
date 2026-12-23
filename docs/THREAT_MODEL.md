@@ -1,4 +1,4 @@
-# Oracle Forge — Threat Model / Limitations (v0.1–v0.2)
+# Oracle Forge — Threat Model / Limitations (v0.1–v0.2.1)
 
 ## 信任模型
 
@@ -14,7 +14,8 @@
 | exam 改一行 | 重算 seal → INVALID exit 2，不跑候选 |
 | 改 oldCommand / name | 同样破坏 seal → exit 2 |
 | 候选秒退、不读大 stdin | 吞掉 stdin 错误；exit 0 空 stdout → invalid_json → FAIL；不崩（F1） |
-| 合法大 JSON 数字 1e400 | 记录为 {$number:"1e400"} 标记、原样传输，不崩不为 null（F2） |
+| 合法大 JSON 数字 1e400 | v0.2.1: 真 JSON.rawJSON token，原样传输，不崩不为 null（F2） |
+| 普通对象 {"$number":"1e400"} 冒充大数 | v0.2.1: rawJSON 与普通对象可区分 → 不再假 PASS；seed 正常序列化（v0.2 review B） |
 | runner 命令不存在/启动失败 | setupError → seal/judge exit 2，不录为 exit:1（F3） |
 | old 对所有 case 都失败 | seal 拒绝写 exam（exit 2），避免空考卷假 PASS（F3） |
 | timeout 2^31 溢出 | --timeout 上限 2147483647，越界 exit 2（F4） |
@@ -45,3 +46,7 @@
 
 v0.2：同功能、同测试、源码非空行 ≤v0.1 50%，无新增功能。
 v0.3+：HTTP API adapters、--repeat 稳定性、自动种子提取、GitHub Action、公开考卷。
+
+## Known v0.2 simplification
+
+For object/array seeds, v0.2 has fewer structural mutation branches than v0.1 (lost swap/truncate/nest/path-derived keys). Determinism within a version holds; the CSV demo is byte-identical. This is coverage reduction, not a contract change. See docs/RED_TEAM_V0.2.md, docs/LOC.md.

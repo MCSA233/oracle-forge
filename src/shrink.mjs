@@ -1,4 +1,4 @@
-import { canonical, isPlainObject } from './util.mjs';
+import { canonical, isPlainObject, clone } from './util.mjs';
 import { collectNodes, setAt } from './generate.mjs';
 export { setAt as replaceAt } from './generate.mjs';
 
@@ -22,8 +22,8 @@ export function localShrinks(v) {
   } else if (isPlainObject(v)) {
     add({}); const ks = Object.keys(v);
     if (ks.length) {
-      if (ks.length <= 12) for (const k of ks) { const o = structuredClone(v); delete o[k]; add(o); add({ [k]: v[k] }); }
-      else for (const k of ks.slice(0, 6)) { const o = structuredClone(v); delete o[k]; add(o); }
+      if (ks.length <= 12) for (const k of ks) { const o = clone(v); delete o[k]; add(o); add({ [k]: v[k] }); }
+      else for (const k of ks.slice(0, 6)) { const o = clone(v); delete o[k]; add(o); }
     }
   }
   const seen = new Set();
@@ -31,7 +31,7 @@ export function localShrinks(v) {
 }
 
 export async function shrinkInput(input, isMismatch, { maxEvaluations = 400, maxCandidates = 22 } = {}) {
-  let best = structuredClone(input), bestKey = canonical(best);
+  let best = clone(input), bestKey = canonical(best);
   const inputKey = bestKey, seen = new Set([bestKey]);
   let evals = 0, stop = 'fixpoint';
   while (true) {

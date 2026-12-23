@@ -32,3 +32,7 @@ Full audit: 新项目/研究/red-team-v0.1.md (local research, not part of the r
 ## Scope of independent testing vs ours
 
 The red team ran at workspace state after MCP + some safeguards; all its reported repros were on the final-parity working tree except its original commit snapshot. No source files, exams or commits were changed by the auditor.
+
+## Post-v0.2 update (v0.2.1)
+
+Later independent v0.2 review found the {$number} tag representation introduced for F2 could be spoofed by a real user object. v0.2.1 replaces it with genuine JSON.rawJSON tokens and adds a regression test. F2 remains fixed (no crash/Infinity/null) with the tag ambiguity also fixed. See docs/RED_TEAM_V0.2.md.

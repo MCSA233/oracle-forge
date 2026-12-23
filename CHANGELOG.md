@@ -1,9 +1,19 @@
 # Changelog
 
+## v0.2.1 — 2026-12-24
+
+Safety follow-up after independent v0.2 review found the old $number marker could be spoofed by a real object.
+
+- Replace marker representation with genuine JSON.rawJSON tokens from JSON.parse source-text access (Node 24). canonical/firstDiff/depth/clone/stringify are rawJSON-aware.
+- A user object {"$number":"1e400"} is now an ordinary object and cannot match a real 1e400 output; such seeds serialize normally.
+- Add spoof regression test → 37/37 tests. LOC 456 → 457 nonblank (48.8% of v0.1). Demo seal hash unchanged.
+- Docs: honest scope note for structured-seed mutation simplification (review finding A).
+
 ## v0.2.0 — 2026-12-24
 
-Same features, same API, same 36 tests. Hard requirement met: runtime source nonblank lines 936 → 456 (48.7%, -51.3%); total lines 1009 → 488. Static CLI help + MCP schemas moved into docs data; shared tree helpers; collapsed duplicate checks.
-Verified: 36/36 tests; LOC gate PASS; demo same seal hash and same 16→4 shrink; 200-seed CSV detection 200/200.
+Same CLI/MCP features; 36 original tests unchanged except version assertion. Hard requirement met: runtime source nonblank lines 936 → 456 (48.7%, -51.3%); total lines 1009 → 488. Static CLI help + MCP schemas moved into docs data; shared tree helpers; duplicate branches collapsed.
+Independent v0.2 review: PASS — ship (docs/RED_TEAM_V0.2.md). Verified: 36/36 tests; LOC gate PASS; demo same seal hash and same 16→4 shrink; 200-seed detection 200/200.
+Known simplification: structured object/array seed mutation has fewer branches than v0.1; all-string CSV demo byte-identical.
 
 ## v0.1.0 — 2026-12-23
 

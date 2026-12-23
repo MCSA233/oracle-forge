@@ -1,6 +1,6 @@
 {
   "name": "oracle-forge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Seal the original's behavior before any rewrite — sealed behavioral exams + differential oracle.",
   "type": "module",
   "bin": {

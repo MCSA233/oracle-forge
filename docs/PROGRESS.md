@@ -13,27 +13,30 @@
 
 ## Phase 2 — v0.1.0 MVP + red-team hardening — DONE (tag v0.1.0)
 - CLI seal/judge/inspect, generator, runner, shrink, canonical/raw-number, MCP server, Skill, 36 tests.
-- Independent red team: BLOCK -> 3 blockers/high + secondaries fixed with regression tests. See RED_TEAM.md.
+- Independent red team: BLOCK → 3 blockers/high + secondaries fixed with regression tests. See RED_TEAM.md.
 - Demo: FAIL 4/60, shrink 16→4 chars; fixed candidate PASS 60/60. One command.
 - Gate: PASS. v0.1 baseline after fixes: 936 nonblank / 1009 total across 7 runtime files.
 
 ## Phase 3 — independent red-team + fixes — DONE
-- See RED_TEAM.md. 36/36 tests pass after all fixes.
-- Reviewer lesson kept: candidate runner is untrusted boundary; "minimized" needs a stop reason & budget; PASS is bounded evidence.
-- Accepted residual risks documented in THREAT_MODEL.md.
+- See RED_TEAM.md. 36/36 tests passed after all fixes. Accepted risks in THREAT_MODEL.md.
 
-## Phase 4 — v0.2 half-size rewrite — DONE (tag v0.2.0 expected)
-- Same features, same tests (only version assertion 0.1.0→0.2.0), no new feature.
+## Phase 4 — v0.2 half-size rewrite — DONE (tag v0.2.0)
+- Same CLI/MCP features; 36 original tests untouched except version assertion.
 - **936 → 456 nonblank** (−51.3%; =48.7% of v0.1). Total 1009 → 488 (−51.6%).
 - Per file: exam 182→110, generate 172→85, runner 78→40, shrink 118→58, util 108→35, CLI 163→80, MCP 115→48.
 - Static help + MCP schema moved out of JS to docs; shared traversal helpers; duplicate branches collapsed.
-- Verification: node --test 36/36; node scripts/loc.mjs --check PASS; demo same seal hash 2256e5ad… and same 4/60, 16→4 shrink; 200-seed sweep 200/200; node scripts/verify.mjs.
-- Gate: PASS.
+- Verification: node --test 36/36; node scripts/loc.mjs --check PASS; demo same seal hash 2256e5ad… and same 4/60, 16→4 shrink; 200-seed sweep 200/200; clean-clone verify PASS.
+- Independent v0.2 review: **PASS — ship; no blocker/high.** Baseline recomputed from git archive; 36 tests not removed. See docs/RED_TEAM_V0.2.md.
+- Non-blocking review findings: (A) structured-seed mutation breadth reduced, documented; (B) pre-existing $number tag spoof ambiguity; (C) internal exports changed.
+
+## Phase 4b — v0.2.1 safety follow-up — DONE (tag v0.2.1)
+- Fixed B: parseJson now returns JSON.rawJSON tokens; cannot be spoofed by {"$number":"1e400"}; 1 spoof test added → **37/37**; LOC 456→457 (48.8% of v0.1). Demo same seal hash.
+- Did not restore (A) in this patch; recorded as known simplification and v0.3 item.
+- Independent v0.2 review remains PASS; we re-ran full verify after edits.
 
 ## Phase 5 — demo / launch prep — IN PROGRESS / NEXT
 - README (EN), demo transcript, detection sweep, docs/RED_TEAM, LOC ledger done.
-- Next: maybe a visual card / short GIF, a second real-world-flavoured demo, GitHub repo setup and npm publish prep (needs credentials; do not claim yet).
-- Need external validation from real users before "popular project" claims.
+- Next: visual card / maybe HTML report, second real-world-flavoured demo, real user feedback, GitHub repo setup/npm publish prep (needs user credentials; do not claim published).
 
 ## Phase 6 — public launch — pending credentials
-- GitHub repo/npm not yet published. Do not claim otherwise.
+- GitHub repo/npm not yet published. No real users/stars yet; do not claim otherwise.

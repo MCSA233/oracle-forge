@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { sealExam, judgeExam, inspectExam, readExam, readSeeds, ExamError } from '../src/exam.mjs';
 import { truncate, ms } from '../src/util.mjs';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const VALUE = new Set(['old','new','seeds','exam','out','cases','seed','timeout','name']);
 const BOOL = new Set(['json','no-shrink','help']);
 const ALLOWED = { seal:['old','seeds','out','cases','seed','timeout','name','json'], judge:['exam','new','old','timeout','no-shrink','json'], inspect:['exam','json'] };

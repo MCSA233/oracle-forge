@@ -6,7 +6,7 @@
 
 Oracle Forge turns an existing implementation into a **sealed behavioral exam**: a finite set of generated boundary inputs plus the original's recorded outputs, bound by a SHA-256 seal. Any AI rewrite, migration, upgrade or port can then sit that exam. The first mismatch is shrunk into a minimal counterexample — and the verdict is never an LLM's opinion.
 
-**Status: v0.2.0 (2026-12-24), local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge. v0.2 is a same-feature, half-size rewrite of v0.1.
+**Status: v0.2.1 (2026-12-24), local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge. v0.2 cut the runtime source in half; v0.2.1 fixes a raw-number spoofing edge found in review.
 
 ---
 
@@ -65,7 +65,7 @@ No dependencies. No install step. No network.
 
 ~~~powershell
 # from the repo root
-node --test                      # 36 tests
+node --test                      # 37 tests
 node scripts/demo.mjs            # FAIL -> fix -> PASS (about 17s)
 
 # seal an exam from the ORIGINAL
@@ -168,22 +168,26 @@ We checked these neighbors before building; this is a new combination, not a wra
 
 ## Verification
 
-- 36 tests, 100% pass: node --test (unit + CLI + MCP + regression tests).
-- Independent red-team audit (2026-12-23) found 3 release blockers and 5 other issues. All were fixed and now have regression tests. See [docs/RED_TEAM.md](docs/RED_TEAM.md).
-  - early-exit candidate + 300 KB stdin: now returns a normal FAIL JSON, not an uncaught EPIPE;
-  - JSON 1e400: preserved as a tagged raw number, no Infinity/null corruption;
-  - missing runner: setup error (exit 2), never a vacuous exam that a bad command can PASS;
+- **37 tests, 100% pass**: node --test (unit + CLI + MCP + regression tests; plus 1 spoof regression in v0.2.1).
+- Independent red-team v0.1 (2026-12-23) found 3 release blockers and 5 other issues; all were fixed with regression tests. See [docs/RED_TEAM.md](docs/RED_TEAM.md).
+  - early-exit candidate + 300 KB stdin: now returns normal FAIL JSON, not an uncaught EPIPE;
+  - JSON 1e400: genuine JSON.rawJSON tokens, never Infinity/null and cannot be spoofed by a real object {"$number":"1e400"} (fixed v0.2.1);
+  - missing runner: setup error exit 2, never a vacuous exam that a bad command can PASS;
   - timeout overflow, shrink ≤400 runner calls, byte-based seed limit, depth guard.
+- Independent v0.2 review: **PASS — ship, no blocker/high regression.** It recomputed the v0.1 baseline from git archive (936) and verified 456 at v0.2.0. See [docs/RED_TEAM_V0.2.md](docs/RED_TEAM_V0.2.md).
 - Demo: 4/60 mismatches found on the buggy rewrite, shrink 16 → 4 chars; fixed rewrite 60/60 PASS. One command: node scripts/demo.mjs.
 - CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
-- One-command verification chain: **node scripts/verify.mjs** → tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK.
-- LOC gate: **PASS** — nonblank source 936 → 456 (48.7% of v0.1), total lines 1009 → 488. Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
-- v0.2 same-feature refactor: 36/36 tests still pass; same demo exam seal hash and same shrink result; 200/200 detection sweep. No new feature claims.
+- One-command verification chain: **node scripts/verify.mjs** → tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK (also from a clean clone of the tag).
+- LOC gate: **PASS** — nonblank source 936 → 457 (48.8% of v0.1), total lines 1009 → 489. v0.2.0 was 456; v0.2.1 adds one line for the spoof fix. Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
 
-## What changed in v0.2
+## What changed in v0.2 / v0.2.1
 
-Same commands, same API, same 36 tests. The runtime source was cut to **456 nonblank lines = 48.7% of v0.1** (936 → 456; total lines 1009 → 488). Help text and MCP schemas moved out of JS into docs; tree helpers became shared; duplicate branches collapsed. Full ledger: [docs/LOC.md](docs/LOC.md).
+CLI commands, exit codes, report shape and MCP API are unchanged. The runtime source was cut to **457 nonblank lines = 48.8% of v0.1** (936 → 457; total lines 1009 → 489). Help text and MCP schemas moved out of JS into docs; tree helpers became shared; duplicate branches collapsed. Full ledger: [docs/LOC.md](docs/LOC.md).
 
+- v0.2.0: same-feature half-size rewrite. All 36 tests pass; same demo seal hash and shrink result.
+- v0.2.1: replaced the collision-prone $number marker with true JSON.rawJSON values; adds 1 spoof-regression test (37 total), 457 nonblank.
+
+Honest scope: for object/array seeds, v0.2 has fewer structural mutation branches than v0.1 (documented in LOC.md; CSV all-string demo is byte-identical). Internal src/* exports are not a public API promise. 
 ## Repository map
 
 - src/util.mjs — canonical JSON, diff, raw-number handling, PRNG
@@ -195,12 +199,12 @@ Same commands, same API, same 36 tests. The runtime source was cut to **456 nonb
 - bin/oracle-forge-mcp.mjs — MCP stdio server
 - skills/oracle-forge/SKILL.md — agent workflow
 - examples/01-csv-escape/ — runnable FAIL→fix→PASS fixture
-- tests/ — 36 tests + fixtures
-- docs/ — SPEC, THREAT_MODEL, PLAN, RED_TEAM, LOC, demo transcript
+- tests/ — 37 tests + fixtures
+- docs/ — SPEC, THREAT_MODEL, PLAN, PROGRESS, RED_TEAM (+ V0.2), LOC, demo transcript
 
 ## Roadmap (after v0.2)
 
-- v0.3: HTTP adapter; --repeat stability check; config-based runners without shell quoting; auto-harvest seeds from docs/tests/examples.
+- v0.3: HTTP adapter; --repeat stability check; config-based runners without shell quoting; auto-harvest seeds; restore structured-seed mutation breadth; internal export compatibility.
 - v0.4: GitHub Action that seals on the base commit and judges candidates; public “sealed exams” for popular rewrites.
 - Later: coverage-guided input generation, stateful adapters, multi-language examples, Windows-friendly binary distribution.
 - Not planned: a model-based judge, hosted data collection, claims of formal equivalence.

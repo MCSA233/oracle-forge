@@ -5,6 +5,7 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseJson } from '../src/util.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BIN = join(ROOT, 'bin', 'oracle-forge.mjs');
@@ -61,7 +62,7 @@ test('CLI seal -> PASS/FAIL judge -> tamper INVALID -> inspect', async (t) => {
 
 test('CLI exposes help and version', () => {
   const h = cli(['--help']); assert.equal(h.status, 0); assert.match(h.stdout, /Oracle Forge/);
-  const v = cli(['--version']); assert.equal(v.status, 0); assert.equal(v.stdout.trim(), '0.2.0');
+  const v = cli(['--version']); assert.equal(v.status, 0); assert.equal(v.stdout.trim(), '0.2.1');
 });
 
 
@@ -89,9 +90,9 @@ test('F2: large valid JSON numbers (1e400) do not crash sealing or judging', asy
   const out = join(dir, 'num');
   const s = cli(['seal','--old',fixture('num1e400'),'--seeds',seeds,'--out',out,'--cases','4']);
   assert.equal(s.status, 0, s.stderr + s.stdout);
-  const exam = JSON.parse(await readFile(join(out,'exam.json'),'utf8'));
+  const exam = parseJson(await readFile(join(out,'exam.json'),'utf8'));
   assert.ok(exam.cases.length >= 2);
-  assert.ok(exam.cases.every(c => c.expected.ok === true && c.expected.value.$number === '1e400'));
+  assert.ok(exam.cases.every(c => c.expected.ok === true && JSON.isRawJSON(c.expected.value) && JSON.stringify(c.expected.value) === '1e400'));
   const idOut = join(dir, 'id');
   const s2 = cli(['seal','--old',ID,'--seeds',seeds,'--out',idOut,'--cases','4']);
   assert.equal(s2.status, 0, s2.stderr + s2.stdout);

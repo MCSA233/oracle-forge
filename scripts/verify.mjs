@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const steps = [
-  ['tests (36)', process.execPath, ['--test'], 240000],
+  ['tests', process.execPath, ['--test'], 240000],
   ['LOC gate (<= 50%)', process.execPath, ['scripts/loc.mjs', '--check'], 30000],
   ['CSV detection sweep', process.execPath, ['scripts/eval-csv-detection.mjs'], 30000],
   ['demo (FAIL -> PASS)', process.execPath, ['scripts/demo.mjs'], 180000],

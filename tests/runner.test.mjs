@@ -40,7 +40,9 @@ test('outcomesEqual compares values canonically, errors by code', () => {
 
 test('runner accepts valid 1e400 output as a preserved JSON number', async () => {
   const r = await runCommand(cmd('num1e400'), {x:1});
-  assert.deepEqual(r.outcome, {ok:true, value:{$number:'1e400'}});
+  assert.equal(r.outcome.ok, true);
+  assert.ok(JSON.isRawJSON(r.outcome.value));
+  assert.equal(JSON.stringify(r.outcome.value), '1e400');
 });
 
 test('runner flags a missing command as a setup error instead of a normal fail', async () => {

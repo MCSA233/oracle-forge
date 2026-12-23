@@ -39,9 +39,21 @@ test('tokens is canonical JSON length', () => {
 
 test('non-finite JSON numbers are preserved as raw tokens, not Infinity/null', () => {
   const v = parseJson('{"a":1e400,"b":[1e309,2]}');
-  assert.deepEqual(v, {a:{$number:'1e400'}, b:[{$number:'1e309'}, 2]});
+  assert.ok(JSON.isRawJSON(v.a) && JSON.isRawJSON(v.b[0]));
+  assert.equal(JSON.stringify(v.a), '1e400');
+  assert.equal(JSON.stringify(v.b[0]), '1e309');
   assert.equal(stringifyJson(v), '{"a":1e400,"b":[1e309,2]}');
+  assert.equal(canonical(v), '{"a":1e400,"b":[1e309,2]}');
   assert.doesNotThrow(() => canonical(v));
+});
+
+test('rawJSON numbers cannot be spoofed by a user object that looks like a tag', () => {
+  const raw = parseJson('1e400');
+  assert.ok(JSON.isRawJSON(raw));
+  assert.equal(sameValue(raw, {$number:'1e400'}), false);
+  assert.equal(stringifyJson({$number:'1e400'}), '{"$number":"1e400"}');
+  assert.equal(canonical({$number:'1e400'}), '{"$number":"1e400"}');
+  assert.equal(firstDiff(raw, {$number:'1e400'}).path, '$');
 });
 
 test('depthExceeds is iterative and catches deep JSON without stack overflow', () => {

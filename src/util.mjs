@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 
 export const sha256 = t => createHash('sha256').update(t, 'utf8').digest('hex');
-export const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+export const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v) && !JSON.isRawJSON(v);
 export const tokens = v => canonical(v).length;
 export const sameValue = (a, b) => canonical(a) === canonical(b);
 
 export function canonical(v) {
   if (v === null) return 'null';
+  if (JSON.isRawJSON(v)) return JSON.stringify(v);
   if (typeof v === 'number') { if (!Number.isFinite(v)) throw new TypeError('non-finite number is not JSON'); return JSON.stringify(Object.is(v, -0) ? 0 : v); }
   if (typeof v === 'string' || typeof v === 'boolean') return JSON.stringify(v);
   if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
@@ -14,6 +15,7 @@ export function canonical(v) {
   return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
 }
 export function firstDiff(a, b, path = '$') {
+  if (JSON.isRawJSON(a) || JSON.isRawJSON(b)) { const x = JSON.stringify(a), y = JSON.stringify(b); return x === y ? null : { path, expected: a, actual: b }; }
   if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return sameValue(a, b) ? null : { path, expected: a, actual: b };
   if (Array.isArray(a) !== Array.isArray(b)) return { path, expected: a, actual: b };
   if (Array.isArray(a)) {
@@ -31,8 +33,7 @@ export function mulberry32(a) { return () => { a = (a + 0x6D2B79F5) | 0; let t =
 export const truncate = (v, max = 240) => { const s = typeof v === 'string' ? JSON.stringify(v) : canonical(v); return s.length <= max ? s : s.slice(0, max - 1) + '…'; };
 export const ms = n => Number.isFinite(n) ? (n < 10 ? n.toFixed(1) : Math.round(n)) + ' ms' : '—';
 
-export const NUM_TAG = '$number';
-const isNumTag = v => isPlainObject(v) && Object.keys(v).length === 1 && typeof v[NUM_TAG] === 'string' && /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(v[NUM_TAG]);
-export const parseJson = text => JSON.parse(text, (k, v, c) => typeof v === 'number' && !Number.isFinite(v) ? { [NUM_TAG]: c?.source ?? String(v) } : v);
-export const stringifyJson = value => typeof JSON.rawJSON === 'function' ? JSON.stringify(value, (k, v) => isNumTag(v) ? JSON.rawJSON(v[NUM_TAG]) : v) : JSON.stringify(value);
-export function depthExceeds(root, max = 128) { const stack = [[root, 0]]; while (stack.length) { const [v, d] = stack.pop(); if (d > max) return true; if (v !== null && typeof v === 'object') for (const k of Object.keys(v)) stack.push([v[k], d + 1]); } return false; }
+export const parseJson = text => JSON.parse(text, (k, v, c) => typeof v === 'number' && !Number.isFinite(v) ? JSON.rawJSON(c?.source || 'null') : v);
+export const stringifyJson = value => JSON.stringify(value);
+export const clone = v => JSON.isRawJSON(v) ? JSON.rawJSON(JSON.stringify(v)) : Array.isArray(v) ? v.map(clone) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clone(x)])) : v;
+export function depthExceeds(root, max = 128) { const stack = [[root, 0]]; while (stack.length) { const [v, d] = stack.pop(); if (d > max) return true; if (v !== null && typeof v === 'object' && !JSON.isRawJSON(v)) for (const k of Object.keys(v)) stack.push([v[k], d + 1]); } return false; }

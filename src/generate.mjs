@@ -1,4 +1,4 @@
-import { canonical, hashSeed, mulberry32, isPlainObject } from './util.mjs';
+import { canonical, hashSeed, mulberry32, isPlainObject, clone } from './util.mjs';
 
 export const BOUNDARY_STR = [
   '', ' ', '\t', '\n', '\r\n', '  ', '0', '-1', '01', '+1', '1e3', '1.0', 'true', 'false', 'null', 'NaN', 'Infinity', 'undefined',
@@ -9,14 +9,14 @@ export const BOUNDARY_STR = [
 const BOUNDARY_NUM = [0, -1, 1, -2, 2, 0.5, -0.5, 0.1, -0.1, 10, 100, 1000, 1e9, -1e9, 2147483647, 2147483648, 9007199254740991, 1e-9, 3.14159];
 const TRAP = JSON.parse('{"__proto__":{"polluted":true}}');
 const ANY = [null, true, false, [], {}, [null], [0, 0], TRAP, ...BOUNDARY_NUM, ...BOUNDARY_STR];
-export const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
+export const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : JSON.isRawJSON(v) ? 'number' : typeof v;
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 
 function tree(root, leaves, limit = 800) {
   const out = [];
   (function walk(v, path) {
     if (out.length >= limit) return;
-    if (!leaves || v === null || typeof v !== 'object') out.push({ path, value: v });
+    if (!leaves || v === null || typeof v !== 'object' || JSON.isRawJSON(v)) out.push({ path, value: v });
     if (Array.isArray(v)) for (let i = 0; i < v.length; i++) walk(v[i], path.concat(i));
     else if (isPlainObject(v)) for (const k of Object.keys(v)) walk(v[k], path.concat(k));
   })(root, []);
@@ -25,10 +25,10 @@ function tree(root, leaves, limit = 800) {
 export const collectLeaves = (root, limit = 800) => tree(root, true, limit);
 export const collectNodes = (root, limit = 800) => tree(root, false, limit);
 export function setAt(root, path, value) {
-  if (!path.length) return structuredClone(value);
-  const copy = structuredClone(root); let cur = copy;
+  if (!path.length) return clone(value);
+  const copy = clone(root); let cur = copy;
   for (let i = 0; i < path.length - 1; i++) cur = cur[path[i]];
-  cur[path[path.length - 1]] = structuredClone(value);
+  cur[path[path.length - 1]] = clone(value);
   return copy;
 }
 
@@ -46,7 +46,7 @@ function genBoundary(seed, rng, leaves) {
 function genMutation(seed, rng) {
   const cs = collectNodes(seed).filter(n => n.value && typeof n.value === 'object');
   if (cs.length && rng() < 0.66) {
-    const n = pick(rng, cs), v = n.value; let nv = structuredClone(v);
+    const n = pick(rng, cs), v = n.value; let nv = clone(v);
     if (Array.isArray(v)) {
       const op = Math.floor(rng() * 5);
       nv = op === 0 || !v.length ? [] : op === 1 ? v.slice(0, -1) : op === 2 ? [...v, pick(rng, ANY)] : op === 3 ? v.slice().reverse() : [v[v.length - 1], ...v];
@@ -58,7 +58,7 @@ function genMutation(seed, rng) {
     return setAt(seed, n.path, nv);
   }
   const leaves = collectLeaves(seed); if (!leaves.length) return genBoundary(seed, rng, leaves);
-  const leaf = pick(rng, leaves); let nv = structuredClone(leaf.value);
+  const leaf = pick(rng, leaves); let nv = clone(leaf.value);
   if (typeof nv === 'string') nv = nv === '' ? 'a' : rng() < 0.35 ? nv.slice(0, nv.length >> 1) : rng() < 0.5 ? nv + pick(rng, [' ', 'a', '0', '_', '\n', '"', '\\']) : rng() < 0.5 ? nv.slice(1) : nv.slice(0, -1);
   else if (typeof nv === 'number') nv += rng() < 0.5 ? 1 : -1;
   else if (typeof nv === 'boolean') nv = !nv; else nv = pick(rng, ANY);
@@ -76,7 +76,7 @@ export function generateCases(seeds, { count = 200, seed = '1' } = {}) {
   const rng = mulberry32(hashSeed(String(seed))), out = [], seen = new Set(), categories = { seed: 0, boundary: 0, mutation: 0, type: 0 };
   const add = (value, category) => {
     let c; try { c = canonical(value); } catch { return; }
-    if (seen.has(c)) return; seen.add(c); out.push({ category, input: structuredClone(value) }); categories[category]++;
+    if (seen.has(c)) return; seen.add(c); out.push({ category, input: clone(value) }); categories[category]++;
   };
   for (const s of seeds) add(s, 'seed');
   const target = Math.max(count, seeds.length);
