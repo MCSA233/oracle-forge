@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Forge — sealed exam demo</title>
+<style>
+:root { color-scheme: dark; --bg:#061120; --panel:#0b1f36; --line:#1e3a5f; --ink:#e5edf7; --muted:#8fa6c2; --sky:#7dd3fc; --violet:#a78bfa; --red:#f87171; --red2:#fca5a5; --green:#86efac; --amber:#fbbf24; }
+* { box-sizing:border-box; }
+html,body { margin:0; background:var(--bg); color:var(--ink); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+body { background: radial-gradient(900px 500px at 88% -5%, rgba(56,189,248,.22), transparent 60%), radial-gradient(700px 480px at 0% 105%, rgba(251,146,60,.14), transparent 65%), var(--bg); }
+.wrap { max-width:1080px; margin:0 auto; padding:46px 26px 72px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:48px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+header b { color:var(--ink); letter-spacing:.16em; font-weight:800; }
+.hero { display:grid; grid-template-columns:1.25fr .75fr; gap:28px; align-items:start; }
+.kicker { color:var(--sky); font-family:ui-monospace,Consolas,monospace; font-size:13px; letter-spacing:.14em; text-transform:uppercase; margin:0 0 14px; }
+h1 { margin:0; font-size:clamp(42px,6vw,76px); letter-spacing:-.045em; line-height:.95; font-weight:800; }
+h1 span { background:linear-gradient(90deg,#7dd3fc,#a78bfa 55%,#fb923c); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lede { max-width:690px; color:#b9c9dd; font-size:19px; line-height:1.55; margin:22px 0 0; }
+.badges { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+.badge { border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#cfe3f7; background:rgba(11,31,54,.62); }
+.badge.red { border-color:rgba(248,113,113,.55); color:var(--red2); } .badge.green { border-color:rgba(134,239,172,.45); color:var(--green); }
+.stat { background:linear-gradient(180deg,rgba(15,36,64,.96),rgba(8,26,49,.96)); border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 16px 45px rgba(0,0,0,.25); }
+.stat .n { font-size:52px; line-height:1; font-weight:800; color:var(--red); letter-spacing:-.04em; } .stat .l { color:var(--muted); margin-top:8px; font-size:14px; } .stat hr { border:0; border-top:1px solid var(--line); margin:18px 0; }
+.row { display:flex; justify-content:space-between; gap:18px; font-family:ui-monospace,Consolas,monospace; font-size:13px; color:#b8c9dc; margin:8px 0; } .row b { color:var(--ink); }
+section { margin-top:46px; } h2 { font-size:25px; letter-spacing:-.02em; margin:0 0 14px; } p { line-height:1.65; color:#b9c9dd; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; } .card { background:rgba(11,31,54,.7); border:1px solid var(--line); border-radius:16px; padding:20px 22px; } .card h3 { margin:0 0 9px; font-size:15px; letter-spacing:.02em; } .card p { margin:0; font-size:15px; }
+pre { margin:0; white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:13px; line-height:1.65; color:#d8e6f6; background:#081a31; border:1px solid var(--line); border-radius:12px; padding:14px 16px; overflow-x:auto; }
+.cols { color:var(--muted); } .expected { color:var(--green); } .actual { color:var(--red2); } .violet { color:var(--violet); } .sky { color:var(--sky); }
+.steps { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; } .step { border-top:2px solid var(--line); padding-top:12px; } .step .num { font-family:ui-monospace,Consolas,monospace; color:var(--sky); font-size:12px; } .step b { display:block; margin:7px 0 5px; font-size:15px; } .step span { color:var(--muted); font-size:13px; line-height:1.5; }
+.callout { border-left:3px solid var(--amber); padding:12px 16px; margin-top:18px; background:rgba(251,191,36,.08); color:#ecd7a3; border-radius:0 8px 8px 0; font-size:14px; }
+.repro { margin-top:14px; } .repro code { color:#cfdff2; }
+footer { margin-top:52px; padding-top:22px; border-top:1px solid var(--line); color:#7790ad; font-size:13px; display:flex; flex-wrap:wrap; gap:12px 28px; justify-content:space-between; }
+a { color:var(--sky); text-decoration:none; } a:hover { text-decoration:underline; }
+@media (max-width:820px) { .hero,.grid { grid-template-columns:1fr; } .steps { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>ORACLE FORGE</b><span>real run · sealed exam report · 2026-12-24</span></header>
+<div class="hero">
+  <div>
+    <p class="kicker">FAIL → minimal counterexample → PASS</p>
+    <h1>The bug five seeds <span>missed.</span></h1>
+    <p class="lede">A CSV-field escaper was rewritten by hand and handled commas and newlines. Five hand-written seeds all passed. Oracle Forge let the original write a sealed 60-case exam — and found four inputs the rewrite got wrong.</p>
+    <div class="badges"><span class="badge red">FAIL · 4 / 60</span><span class="badge">seal sha256:2256e5ad20e6709…</span><span class="badge">60 cases · 5 seed / 30 boundary / 18 mutation / 7 type</span><span class="badge green">fix → PASS · 60 / 60</span></div>
+  </div>
+  <div class="stat">
+    <div class="n">4 / 60</div><div class="l">sealed cases diverged on the candidate</div><hr>
+    <div class="row"><span>counterexample</span><b>"\""</b></div>
+    <div class="row"><span>shrink</span><b>16 → 4 chars</b></div>
+    <div class="row"><span>probes</span><b>91</b></div>
+    <div class="row"><span>runner calls</span><b>185</b></div>
+    <div class="row"><span>converged</span><b>yes — fixpoint</b></div>
+  </div>
+</div>
+
+<section>
+<h2>The whole run</h2>
+<div class="steps">
+  <div class="step"><div class="num">01 / SEAL</div><b>Original sets the exam</b><span>60 inputs generated from 5 examples; old implementation's expected outputs + SHA-256 are sealed before judging.</span></div>
+  <div class="step"><div class="num">02 / JUDGE</div><b>Candidate sits the exam</b><span>Same inputs, deterministic JSON comparison. No model opinion. 4 divergences found.</span></div>
+  <div class="step"><div class="num">03 / SHRINK</div><b>Counterexample minimized</b><span>16 chars → 4 chars: a single embedded double quote. Still a real mismatch.</span></div>
+  <div class="step"><div class="num">04 / FIX</div><b>Re-judge the same exam</b><span>One-line fix to double the quote. Same untouched exam → PASS 60/60.</span></div>
+</div>
+</section>
+
+<section>
+<h2>Minimal counterexample</h2>
+<div class="grid">
+  <div class="card"><h3>Input <span class="sky">(JSON)</span></h3><pre>"\""</pre><p style="margin-top:12px">A CSV field containing one double quote. It must be doubled according to RFC 4180-style escaping.</p></div>
+  <div class="card"><h3>Expected vs actual</h3><pre class="cols">expected  <span class="expected">{"ok":true,"value":"\"\"\"\""}</span>
+actual    <span class="actual">{"ok":true,"value":"\"\"\""}</span>
+diff      $
+shrunk    <span class="violet">16 → 4 chars</span></pre></div>
+</div>
+<div class="callout"><b>NOT A PROOF of equivalence.</b> PASS_ON_SEALED_EXAM only means these 60 sealed cases matched. Unseen inputs can still diverge; look for the caveat in every JSON report.</div>
+</section>
+
+<section>
+<h2>Reproduce it</h2>
+<pre>cd OracleForge
+node bin/oracle-forge.mjs judge --exam examples/01-csv-escape/.forge/exam.json --new "node examples/01-csv-escape/new.mjs"
+node bin/oracle-forge.mjs judge --exam examples/01-csv-escape/.forge/exam.json --new "node examples/01-csv-escape/fixed.mjs"
+node scripts/demo.mjs
+node scripts/verify.mjs</pre>
+<p class="repro" style="margin-top:14px">This report is generated from real --json output: <a href="../examples/01-csv-escape/.forge/judge-fail.json">judge-fail.json</a> and <a href="../examples/01-csv-escape/.forge/judge-pass.json">judge-pass.json</a>. No hand-invented numbers.</p>
+</section>
+<footer><span>Oracle Forge · v0.2.2 · MIT · local-first, no LLM judge</span><span><a href="../README.md">README</a> · <a href="LOC.md">LOC ledger</a> · <a href="RED_TEAM_V0.2.md">v0.2 review</a></span></footer>
+</div>
+</body>
+</html>

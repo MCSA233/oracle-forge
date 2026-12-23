@@ -40,9 +40,10 @@
 - LOC 457 → 461 nonblank (49.3% of v0.1), still under 50%; CSV demo seal unchanged.
 - This directly addresses the independent v0.2 review's only non-blocking functionality finding; review C (internal exports) remains a documented non-promise.
 
-## Phase 5 — demo / launch prep — IN PROGRESS / NEXT
+## Phase 5 — demo / launch prep — IN PROGRESS
 - README (EN), demo transcript, detection sweep, docs/RED_TEAM, LOC ledger done.
-- Next: visual card / maybe HTML report, second real-world-flavoured demo, real user feedback, GitHub repo setup/npm publish prep (needs user credentials; do not claim published).
+- 2026-12-24: added docs/hero.svg, docs/demo-report.html (from real judge JSON), docs/LAUNCH.md, CONTRIBUTING.md, SECURITY.md, .github issue/PR templates; npm pack dry-run includes required files.
+- Next: second real-world-flavoured demo, real user feedback, GitHub repo/npm publish (needs user credentials; do not claim published).
 
 ## Phase 6 — public launch — pending credentials
 - GitHub repo/npm not yet published. No real users/stars yet; do not claim otherwise.

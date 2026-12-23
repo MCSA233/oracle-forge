@@ -5,6 +5,7 @@ const steps = [
   ['tests', process.execPath, ['--test'], 240000],
   ['LOC gate (<= 50%)', process.execPath, ['scripts/loc.mjs', '--check'], 30000],
   ['CSV detection sweep', process.execPath, ['scripts/eval-csv-detection.mjs'], 30000],
+  ['visual assets', process.execPath, ['scripts/check-visual.mjs'], 30000],
   ['demo (FAIL -> PASS)', process.execPath, ['scripts/demo.mjs'], 180000],
 ];
 let failed = 0;

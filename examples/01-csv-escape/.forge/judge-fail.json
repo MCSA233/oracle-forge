@@ -1,0 +1,45 @@
+{
+  "command": "judge",
+  "verdict": "FAIL",
+  "total": 60,
+  "mismatched": 4,
+  "seal": "sha256:2256e5ad20e67098b03314da1de352850c886987248c00fb969f9567e58f7302",
+  "name": "csv field rewrite",
+  "cases": 60,
+  "verdictLine": "FAIL — behavior diverged on the sealed exam",
+  "counterexample": {
+    "id": "c0042",
+    "category": "mutation",
+    "input": "\"",
+    "expected": {
+      "ok": true,
+      "value": "\"\"\"\""
+    },
+    "actual": {
+      "ok": true,
+      "value": "\"\"\""
+    },
+    "diff": {
+      "path": "$",
+      "expected": "\"\"\"\"",
+      "actual": "\"\"\""
+    },
+    "originalInput": "line1\nline2\"",
+    "minimized": true,
+    "shrunk": true
+  },
+  "shrink": {
+    "evaluations": 91,
+    "runnerCalls": 185,
+    "fromTokens": 16,
+    "toTokens": 4,
+    "shrunk": true,
+    "minimized": true,
+    "converged": true,
+    "exhausted": false,
+    "stop": "fixpoint",
+    "oracleUsed": true
+  },
+  "elapsedMs": 14739,
+  "caveat": "NOT A PROOF of equivalence. A pass only means these sealed cases matched; unseen inputs can still diverge."
+}

@@ -1,0 +1,14 @@
+{
+  "command": "judge",
+  "verdict": "PASS_ON_SEALED_EXAM",
+  "total": 60,
+  "mismatched": 0,
+  "seal": "sha256:2256e5ad20e67098b03314da1de352850c886987248c00fb969f9567e58f7302",
+  "name": "csv field rewrite",
+  "cases": 60,
+  "verdictLine": "PASS — all sealed cases matched",
+  "counterexample": null,
+  "shrink": null,
+  "elapsedMs": 3628,
+  "caveat": "NOT A PROOF of equivalence. A pass only means these sealed cases matched; unseen inputs can still diverge."
+}
