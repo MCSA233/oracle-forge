@@ -179,7 +179,7 @@ We checked these neighbors before building; this is a new combination, not a wra
 - Independent v0.2 review: **PASS — ship, no blocker/high regression.** It recomputed the v0.1 baseline from git archive (936) and verified 456 at v0.2.0. See [docs/RED_TEAM_V0.2.md](docs/RED_TEAM_V0.2.md).
 - v0.2.2 restores structured-seed mutation breadth (swap/truncate/nest/seed-derived keys) flagged by that review, plus a regression test.
 - Demo: 4/60 mismatches found on buggy rewrite, shrink 16 → 4 chars; fixed rewrite 60/60 PASS. One command: node scripts/demo.mjs.
-- Shareable real-run report: [docs/demo-report.html](docs/demo-report.html) (generated from captured judge JSON; open in a browser).
+- Shareable real-run report: [docs/demo-report.html](docs/demo-report.html) · [PNG preview](docs/demo-report.png) (generated from captured judge JSON; open in a browser).
 - CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
 - One-command verification chain: **node scripts/verify.mjs** → 38 tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK.
 - LOC gate: **PASS** — nonblank source 936 → 461 (49.3% of v0.1), total lines 1009 → 493 (48.9%). Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
