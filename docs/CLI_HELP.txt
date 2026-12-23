@@ -1,0 +1,24 @@
+Oracle Forge — seal the original's behavior before any rewrite.
+
+USAGE
+  oracle-forge seal --old CMD --seeds FILE [--out DIR] [--cases N] [--seed STR] [--timeout MS] [--name STR] [--json]
+  oracle-forge judge --exam FILE --new CMD [--old CMD] [--timeout MS] [--no-shrink] [--json]
+  oracle-forge inspect --exam FILE [--json]
+
+WHAT IT DOES
+  seal    Run the ORIGINAL implementation on generated boundary/mutation inputs.
+          Write a sealed exam whose cases carry expected outcomes + a SHA-256 seal.
+  judge   Verify the seal, run the CANDIDATE on the same inputs, compare deterministic JSON.
+          On the first mismatch, shrink it to a minimal counterexample (needs original command).
+  inspect Verify + summarize an exam.
+
+RUNNER PROTOCOL
+  Read one JSON value (one line) from stdin; write one JSON value to stdout; exit 0.
+  Non-zero exit / timeout / invalid JSON are compared as error outcomes (by code only).
+
+EXIT CODES
+  0  PASS_ON_SEALED_EXAM (or seal/inspect succeeded)
+  1  FAIL: candidate diverged from the sealed exam
+  2  INVALID: malformed/tampered exam, usage error, or runner setup error
+
+A PASS IS NOT A PROOF OF EQUIVALENCE. It only covers the sealed cases.

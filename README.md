@@ -6,7 +6,7 @@
 
 Oracle Forge turns an existing implementation into a **sealed behavioral exam**: a finite set of generated boundary inputs plus the original's recorded outputs, bound by a SHA-256 seal. Any AI rewrite, migration, upgrade or port can then sit that exam. The first mismatch is shrunk into a minimal counterexample — and the verdict is never an LLM's opinion.
 
-**Status: v0.1.0, local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge.
+**Status: v0.2.0 (2026-12-24), local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge. v0.2 is a same-feature, half-size rewrite of v0.1.
 
 ---
 
@@ -113,7 +113,7 @@ Seeds are JSONL: one JSON value per line. You give 3–10 realistic examples; Or
 3. **Shrink** — on the first mismatch it tries smaller inputs that still make old and new disagree; all rounds are deterministic. It reports whether it reached a fixpoint or merely hit its budget (198 candidate probes, at most 399 runner calls), so "minimized" is never claimed without evidence.
 4. **Report** — exact input, expected outcome, actual outcome, first diff path, shrink path, and this unavoidable caveat: **PASS_ON_SEALED_EXAM is not a proof of equivalence**.
 
-Single-call outcomes are compared this way: success values canonically (object key order irrelevant, array order matters), errors by code. Error messages are not compared in v0.1.
+Single-call outcomes are compared this way: success values canonically (object key order irrelevant, array order matters), errors by code. Error messages are not compared in v0.1–v0.2.
 
 ### What is sealed (and what is not)
 
@@ -135,7 +135,7 @@ Single-call outcomes are compared this way: success values canonically (object k
 
 We checked these neighbors before building; this is a new combination, not a wrapper around any of them. If you know a closer tool, open an issue — the README should be honest about prior art.
 
-## What it is not (v0.1 limits)
+## What it is not (v0.2 limits)
 
 - **Not a proof.** A finite exam cannot prove equivalence. Unseen inputs can still diverge.
 - **Not a static analyzer.** It does not read the rewrite's code; old and new are black boxes.
@@ -176,7 +176,13 @@ We checked these neighbors before building; this is a new combination, not a wra
   - timeout overflow, shrink ≤400 runner calls, byte-based seed limit, depth guard.
 - Demo: 4/60 mismatches found on the buggy rewrite, shrink 16 → 4 chars; fixed rewrite 60/60 PASS. One command: node scripts/demo.mjs.
 - CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
-- LOC gate: v0.1 → v0.2 nonblank source must be ≤50%. Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
+- One-command verification chain: **node scripts/verify.mjs** → tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK.
+- LOC gate: **PASS** — nonblank source 936 → 456 (48.7% of v0.1), total lines 1009 → 488. Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
+- v0.2 same-feature refactor: 36/36 tests still pass; same demo exam seal hash and same shrink result; 200/200 detection sweep. No new feature claims.
+
+## What changed in v0.2
+
+Same commands, same API, same 36 tests. The runtime source was cut to **456 nonblank lines = 48.7% of v0.1** (936 → 456; total lines 1009 → 488). Help text and MCP schemas moved out of JS into docs; tree helpers became shared; duplicate branches collapsed. Full ledger: [docs/LOC.md](docs/LOC.md).
 
 ## Repository map
 

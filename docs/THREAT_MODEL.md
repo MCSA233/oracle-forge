@@ -1,4 +1,4 @@
-# Oracle Forge — Threat Model / Limitations (v0.1)
+# Oracle Forge — Threat Model / Limitations (v0.1–v0.2)
 
 ## 信任模型
 

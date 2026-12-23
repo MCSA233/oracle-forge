@@ -1,0 +1,17 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const steps = [
+  ['tests (36)', process.execPath, ['--test'], 240000],
+  ['LOC gate (<= 50%)', process.execPath, ['scripts/loc.mjs', '--check'], 30000],
+  ['CSV detection sweep', process.execPath, ['scripts/eval-csv-detection.mjs'], 30000],
+  ['demo (FAIL -> PASS)', process.execPath, ['scripts/demo.mjs'], 180000],
+];
+let failed = 0;
+for (const [name, cmd, args, timeout] of steps) {
+  console.log('\n===== ' + name + ' =====');
+  const r = spawnSync(cmd, args, { cwd: root, stdio: 'inherit', timeout });
+  if (r.status !== 0) { console.error('VERIFY FAIL: ' + name + ' (status ' + r.status + ')'); failed = 1; }
+}
+console.log(failed ? '\nVERIFY FAILED' : '\nVERIFY OK — tests, LOC gate, detection sweep, demo all passed');
+process.exit(failed);

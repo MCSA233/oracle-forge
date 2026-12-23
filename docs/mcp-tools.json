@@ -1,0 +1,108 @@
+[
+  {
+    "name": "oracle_seal",
+    "description": "Seal a behavioral exam from an ORIGINAL implementation and JSON seed array/path. Generates boundary/mutation inputs, records expected outcomes, writes exam.json. Does not need the candidate.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "oldCommand"
+      ],
+      "properties": {
+        "oldCommand": {
+          "type": "string",
+          "description": "Shell command for the original JSONL runner"
+        },
+        "seeds": {
+          "type": "array",
+          "description": "JSON values used as seeds (preferred)"
+        },
+        "seedsPath": {
+          "type": "string",
+          "description": "Path to JSONL seeds file (alternative to seeds)"
+        },
+        "cases": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 200
+        },
+        "seed": {
+          "type": "string",
+          "default": "1"
+        },
+        "outDir": {
+          "type": "string",
+          "default": ".oracle-forge"
+        },
+        "name": {
+          "type": "string"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2000
+        },
+        "cwd": {
+          "type": "string",
+          "description": "Working directory for commands (default: server cwd)"
+        }
+      }
+    }
+  },
+  {
+    "name": "oracle_judge",
+    "description": "Verify an exam seal, run a CANDIDATE against every sealed case, and shrink the first mismatch to a counterexample. Returns PASS_ON_SEALED_EXAM, FAIL, or an error. A pass is not a proof of equivalence.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "examPath",
+        "newCommand"
+      ],
+      "properties": {
+        "examPath": {
+          "type": "string"
+        },
+        "newCommand": {
+          "type": "string",
+          "description": "Shell command for the candidate JSONL runner"
+        },
+        "oldCommand": {
+          "type": "string",
+          "description": "Original runner for shrink (defaults to the command stored in the exam)"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2000
+        },
+        "noShrink": {
+          "type": "boolean",
+          "default": false
+        },
+        "cwd": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "oracle_inspect",
+    "description": "Verify an exam seal and return its name, seal, category counts and a short preview.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "examPath"
+      ],
+      "properties": {
+        "examPath": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]

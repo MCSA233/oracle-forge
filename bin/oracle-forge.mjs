@@ -1,49 +1,17 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
-import { sealExam, judgeExam, inspectExam, readExam, readSeeds, ExamError, FORMAT } from '../src/exam.mjs';
+import { sealExam, judgeExam, inspectExam, readExam, readSeeds, ExamError } from '../src/exam.mjs';
 import { truncate, ms } from '../src/util.mjs';
 
-const VERSION = '0.1.0';
-const HELP = `Oracle Forge — seal the original's behavior before any rewrite.
-
-USAGE
-  oracle-forge seal --old CMD --seeds FILE [--out DIR] [--cases N] [--seed STR] [--timeout MS] [--name STR] [--json]
-  oracle-forge judge --exam FILE --new CMD [--old CMD] [--timeout MS] [--no-shrink] [--json]
-  oracle-forge inspect --exam FILE [--json]
-
-WHAT IT DOES
-  seal    Run the ORIGINAL implementation on generated boundary/mutation inputs.
-          Write a sealed exam whose cases carry expected outcomes + a SHA-256 seal.
-  judge   Verify the seal, run the CANDIDATE on the same inputs, compare deterministic JSON.
-          On the first mismatch, shrink it to a minimal counterexample (needs original command).
-  inspect Verify + summarize an exam.
-
-RUNNER PROTOCOL
-  Read one JSON value (one line) from stdin; write one JSON value to stdout; exit 0.
-  Non-zero exit / timeout / invalid JSON are compared as error outcomes (by code only).
-
-EXIT CODES
-  0  PASS_ON_SEALED_EXAM (or seal/inspect succeeded)
-  1  FAIL: candidate diverged from the sealed exam
-  2  INVALID: malformed/tampered exam, usage error, or runner setup error
-
-A PASS IS NOT A PROOF OF EQUIVALENCE. It only covers the sealed cases.
-`;
-
-const VALUE_OPTS = new Set(['old', 'new', 'seeds', 'exam', 'out', 'cases', 'seed', 'timeout', 'name']);
-const BOOL_OPTS = new Set(['json', 'no-shrink', 'help', 'version']);
-const ALLOWED = {
-  seal: new Set(['old','seeds','out','cases','seed','timeout','name','json','help']),
-  judge: new Set(['exam','new','old','timeout','no-shrink','json','help']),
-  inspect: new Set(['exam','json','help']),
-};
-let fatal = false;
-
-function die(message) {
-  console.error('oracle-forge: ' + message);
-  process.exitCode = 2;
-  fatal = true;
-}
+const VERSION = '0.2.0';
+const VALUE = new Set(['old','new','seeds','exam','out','cases','seed','timeout','name']);
+const BOOL = new Set(['json','no-shrink','help']);
+const ALLOWED = { seal:['old','seeds','out','cases','seed','timeout','name','json'], judge:['exam','new','old','timeout','no-shrink','json'], inspect:['exam','json'] };
+let asJson = false;
+class UsageError extends Error {}
+const fail = m => { throw new UsageError(m); };
+const showHelp = async () => process.stdout.write(await readFile(new URL('../docs/CLI_HELP.txt', import.meta.url), 'utf8'));
+const cats = c => Object.entries(c).map(([k, v]) => k + ' ' + v).join(' · ');
 
 function parse(argv) {
   const o = { _: [] };
@@ -51,127 +19,66 @@ function parse(argv) {
     const a = argv[i];
     if (a === '--') { o._.push(...argv.slice(i + 1)); break; }
     if (!a.startsWith('--')) { o._.push(a); continue; }
-    let key = a.slice(2), value;
-    const eq = key.indexOf('=');
-    if (eq >= 0) { value = key.slice(eq + 1); key = key.slice(0, eq); }
-    if (BOOL_OPTS.has(key)) { if (value !== undefined) die('--' + key + ' takes no value'); o[key] = true; continue; }
-    if (!VALUE_OPTS.has(key)) { die('unknown option --' + key); continue; }
-    if (value === undefined) {
-      if (i + 1 >= argv.length) { die('--' + key + ' needs a value'); continue; }
-      value = argv[++i];
-    }
-    o[key] = value;
+    let k = a.slice(2), v; const e = k.indexOf('=');
+    if (e >= 0) { v = k.slice(e + 1); k = k.slice(0, e); }
+    if (BOOL.has(k)) { if (v !== undefined) fail('--' + k + ' takes no value'); o[k] = true; continue; }
+    if (!VALUE.has(k)) fail('unknown option --' + k);
+    if (v === undefined) { if (i + 1 >= argv.length) fail('--' + k + ' needs a value'); v = argv[++i]; }
+    o[k] = v;
   }
   return o;
 }
-
-function positiveInt(v, name, fallback, max = Number.MAX_SAFE_INTEGER) {
-  if (v === undefined) return fallback;
-  const n = Number(v);
-  if (!Number.isInteger(n) || n <= 0 || n > max) { die('--' + name + ' must be an integer between 1 and ' + max); return fallback; }
+function posInt(v, name, dflt, max) {
+  if (v === undefined) return dflt;
+  const n = Number(v); if (!Number.isInteger(n) || n < 1 || n > max) fail('--' + name + ' must be an integer between 1 and ' + max);
   return n;
 }
 
-function print(result, json) {
-  if (json) { process.stdout.write(JSON.stringify(result, null, 2) + '\n'); return; }
-  if (result.command === 'seal') {
-    console.log('Oracle Forge · SEALED EXAM');
-    console.log('  name   ' + result.name);
-    console.log('  seal   ' + result.seal);
-    console.log('  cases  ' + result.cases + '  (' + Object.entries(result.categories).map(([k, v]) => k + ' ' + v).join(' · ') + ')');
-    console.log('  exam   ' + result.exam);
-    console.log('  took   ' + ms(result.elapsedMs));
-    console.log('Next: judge a rewrite with  oracle-forge judge --exam ' + result.exam + ' --new "YOUR CMD"');
-  } else if (result.command === 'inspect') {
-    console.log('Oracle Forge · EXAM');
-    console.log('  name      ' + result.name);
-    console.log('  seal      ' + result.seal);
-    console.log('  format    ' + result.format);
-    console.log('  cases     ' + result.cases + '  (' + Object.entries(result.categories).map(([k, v]) => k + ' ' + v).join(' · ') + ')');
-    console.log('  createdAt ' + result.createdAt);
-    console.log('  original  ' + (result.oldCommand || '—'));
-  } else if (result.command === 'judge') {
-    const glyph = result.verdict === 'PASS_ON_SEALED_EXAM' ? 'PASS_ON_SEALED_EXAM' : 'FAIL';
-    console.log('Oracle Forge · ' + glyph);
-    console.log('  ' + result.mismatched + ' of ' + result.total + ' sealed cases diverged  (' + ms(result.elapsedMs) + ')');
-    console.log('  seal ' + result.seal);
-    if (result.counterexample) {
-      const c = result.counterexample;
-      console.log('');
-      console.log('  first mismatch  ' + c.id + ' [' + c.category + ']' + (c.minimized ? '  (minimized)' : ''));
-      console.log('  input     ' + truncate(c.input, 300));
-      console.log('  expected  ' + truncate(c.expected, 300));
-      console.log('  actual    ' + truncate(c.actual, 300));
-      if (c.diff) console.log('  diff      ' + c.diff.path);
-      if (result.shrink) {
-        if (result.shrink.fromTokens > result.shrink.toTokens) {
-          console.log('  shrink    ' + result.shrink.fromTokens + ' → ' + result.shrink.toTokens + ' chars  (' + result.shrink.evaluations + ' probes, ' + result.shrink.runnerCalls + ' runner calls)' + (result.shrink.converged ? '' : '  [limit reached; NOT proven minimal]'));
-        } else if (result.shrink.fromTokens) {
-          console.log('  shrink    no smaller counterexample found (' + result.shrink.toTokens + ' chars; ' + result.shrink.evaluations + ' probes)' + (result.shrink.converged ? '' : '  [limit reached; NOT proven minimal]'));
-        }
-        else if (result.shrink.skipped) console.log('  shrink    skipped — ' + result.shrink.reason);
-        else if (result.shrink.error) console.log('  shrink    failed — ' + result.shrink.error);
-      }
+function print(r) {
+  if (asJson) return console.log(JSON.stringify(r, null, 2));
+  const c = r.counterexample, s = r.shrink, out = [];
+  if (r.command === 'seal') out.push('Oracle Forge · SEALED EXAM', '  name   ' + r.name, '  seal   ' + r.seal, '  cases  ' + r.cases + '  (' + cats(r.categories) + ')', '  exam   ' + r.exam, '  took   ' + ms(r.elapsedMs), 'Next: judge a rewrite with  oracle-forge judge --exam ' + r.exam + ' --new "YOUR CMD"');
+  else if (r.command === 'inspect') out.push('Oracle Forge · EXAM', '  name      ' + r.name, '  seal      ' + r.seal, '  format    ' + r.format, '  cases     ' + r.cases + '  (' + cats(r.categories) + ')', '  createdAt ' + r.createdAt, '  original  ' + (r.oldCommand || '—'));
+  else {
+    out.push('Oracle Forge · ' + (r.verdict === 'PASS_ON_SEALED_EXAM' ? 'PASS_ON_SEALED_EXAM' : 'FAIL'), '  ' + r.mismatched + ' of ' + r.total + ' sealed cases diverged  (' + ms(r.elapsedMs) + ')', '  seal ' + r.seal);
+    if (c) {
+      out.push('', '  first mismatch  ' + c.id + ' [' + c.category + ']' + (c.minimized ? '  (minimized)' : ''), '  input     ' + truncate(c.input, 300), '  expected  ' + truncate(c.expected, 300), '  actual    ' + truncate(c.actual, 300));
+      if (c.diff) out.push('  diff      ' + c.diff.path);
+      if (s && s.fromTokens) out.push('  shrink    ' + (s.fromTokens > s.toTokens ? s.fromTokens + ' → ' + s.toTokens + ' chars  (' + s.evaluations + ' probes, ' + s.runnerCalls + ' runner calls)' : 'no smaller counterexample found (' + s.toTokens + ' chars; ' + s.evaluations + ' probes)') + (s.converged ? '' : '  [limit reached; NOT proven minimal]'));
+      else if (s && s.skipped) out.push('  shrink    skipped — ' + s.reason);
+      else if (s && s.error) out.push('  shrink    failed — ' + s.error);
     }
-    console.log('');
-    console.log('  NOT A PROOF: a pass means only that these sealed cases matched; unseen inputs can still diverge.');
+    out.push('', '  NOT A PROOF: a pass means only that these sealed cases matched; unseen inputs can still diverge.');
   }
+  console.log(out.join('\n'));
 }
 
 async function main() {
-  const argv = process.argv.slice(2);
-  if (!argv.length || argv[0] === '--help' || argv[0] === '-h' || argv[0] === 'help') { console.log(HELP); return; }
-  if (argv[0] === '--version' || argv[0] === '-v') { console.log(VERSION); return; }
-  const command = argv[0];
+  const argv = process.argv.slice(2), cmd = argv[0];
+  if (!argv.length || ['--help','-h','help'].includes(cmd) || argv.includes('--help')) return showHelp();
+  if (cmd === '--version' || cmd === '-v') return console.log(VERSION);
+  if (!ALLOWED[cmd]) fail('unknown command: ' + cmd);
   const o = parse(argv.slice(1));
-  if (o.help) { console.log(HELP); return; }
-  if (fatal) return;
-  if (o._.length) { die('unexpected argument: ' + o._[0]); return; }
-  if (command !== 'seal' && command !== 'judge' && command !== 'inspect') { die('unknown command: ' + command); return; }
-  for (const key of Object.keys(o)) if (key !== '_' && !ALLOWED[command].has(key)) { die('option --' + key + ' is not valid for ' + command); return; }
-  const json = !!o.json;
-  const timeoutMs = positiveInt(o.timeout, 'timeout', 2000, 2147483647);
-  if (fatal) return;
-
-  try {
-    if (command === 'seal') {
-      if (!o.old) return die('seal needs --old CMD');
-      if (!o.seeds) return die('seal needs --seeds FILE');
-      const seeds = await readSeeds(o.seeds);
-      const c = positiveInt(o.cases, 'cases', 200, 100000);
-      if (fatal) return;
-      const r = await sealExam({ oldCommand: o.old, seeds, outDir: o.out || '.oracle-forge', count: c, seed: o.seed === undefined ? '1' : String(o.seed), timeoutMs, name: o.name || 'sealed exam' });
-      print({ command: 'seal', ok: true, name: r.exam.name, seal: r.exam.seal, cases: r.exam.cases.length, categories: r.exam.generator.categories, exam: r.examPath, elapsedMs: r.elapsedMs }, json);
-      return;
-    }
-    if (command === 'inspect') {
-      if (!o.exam) return die('inspect needs --exam FILE');
-      const exam = await readExam(o.exam);
-      print(inspectExam(exam), json);
-      return;
-    }
-    if (command === 'judge') {
-      if (!o.exam) return die('judge needs --exam FILE');
-      if (!o.new) return die('judge needs --new CMD');
-      const exam = await readExam(o.exam);
-      const r = await judgeExam({ exam, newCommand: o.new, oldCommand: o.old || null, timeoutMs, noShrink: !!o['no-shrink'] });
-      if (json) {
-        const { mismatches, ...summary } = r;
-        print(summary, true);
-      } else print(r, false);
-      process.exitCode = r.verdict === 'PASS_ON_SEALED_EXAM' ? 0 : 1;
-      return;
-    }
-  } catch (e) {
-    if (e instanceof ExamError) {
-      if (json) process.stdout.write(JSON.stringify({ command, verdict: 'INVALID', error: e.message }, null, 2) + '\n');
-      console.error('oracle-forge: INVALID — ' + e.message);
-      process.exitCode = 2;
-    } else {
-      console.error('oracle-forge: error — ' + String(e.message || e));
-      process.exitCode = 2;
-    }
+  if (o._.length) fail('unexpected argument: ' + o._[0]);
+  for (const k of Object.keys(o)) if (k !== '_' && !ALLOWED[cmd].includes(k)) fail('option --' + k + ' is not valid for ' + cmd);
+  asJson = !!o.json;
+  const timeoutMs = posInt(o.timeout, 'timeout', 2000, 2147483647);
+  if (cmd === 'seal') {
+    if (!o.old) fail('seal needs --old CMD'); if (!o.seeds) fail('seal needs --seeds FILE');
+    const r = await sealExam({ oldCommand: o.old, seeds: await readSeeds(o.seeds), outDir: o.out || '.oracle-forge', count: posInt(o.cases, 'cases', 200, 100000), seed: o.seed === undefined ? '1' : String(o.seed), timeoutMs, name: o.name || 'sealed exam' });
+    print({ command: 'seal', ok: true, name: r.exam.name, seal: r.exam.seal, cases: r.exam.cases.length, categories: r.exam.generator.categories, exam: r.examPath, elapsedMs: r.elapsedMs });
+    return;
   }
+  if (!o.exam) fail(cmd + ' needs --exam FILE');
+  const exam = await readExam(o.exam);
+  if (cmd === 'inspect') { print(inspectExam(exam)); return; }
+  if (!o.new) fail('judge needs --new CMD');
+  const r = await judgeExam({ exam, newCommand: o.new, oldCommand: o.old || null, timeoutMs, noShrink: !!o['no-shrink'] });
+  if (asJson) { const { mismatches, ...summary } = r; print(summary); } else print(r);
+  process.exitCode = r.verdict === 'PASS_ON_SEALED_EXAM' ? 0 : 1;
 }
-
-await main();
+try { await main(); }
+catch (e) {
+  if (e instanceof ExamError && asJson) process.stdout.write(JSON.stringify({ command: process.argv[2] || 'oracle-forge', verdict: 'INVALID', error: e.message }, null, 2) + '\n');
+  console.error('oracle-forge: ' + (e instanceof ExamError ? 'INVALID — ' : 'error — ') + String(e.message || e)); process.exitCode = 2;
+}

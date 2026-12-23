@@ -1,6 +1,6 @@
-# Oracle Forge v0.1 — Behavioral Contract
+# Oracle Forge v0.1–v0.2 — Behavioral Contract
 
-状态：v0.1.0 定稿（2026-12-23，修正独立红队 F1–F7 之后）。实现跟随本文件。
+状态：v0.2.0（2026-12-24）。v0.2 只做同功能重构（源码非空行 936→456）；行为契约不变，36 个测试全过。
 
 ## 1. 定位
 
