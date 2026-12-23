@@ -88,7 +88,9 @@ export async function shrinkInput(input, isMismatch, { maxEvaluations = 400, max
   let evals = 0;
   const seen = new Set([bestKey]);
 
-  while (evals < maxEvaluations) {
+  let stop = 'fixpoint';
+  while (true) {
+    if (evals >= maxEvaluations) { stop = 'budget'; break; }
     const nodes = collect(best, 250);
     const byKey = new Map();
     for (const node of nodes) {
@@ -102,7 +104,7 @@ export async function shrinkInput(input, isMismatch, { maxEvaluations = 400, max
       }
     }
     const candidates = [...byKey.entries()].sort((a, b) => a[0].length - b[0].length).map(e => e[1]);
-    if (!candidates.length) break;
+    if (!candidates.length) { stop = 'fixpoint'; break; }
     let accepted = null;
     for (const candidate of candidates.slice(0, maxCandidates)) {
       if (evals >= maxEvaluations) break;
@@ -111,8 +113,12 @@ export async function shrinkInput(input, isMismatch, { maxEvaluations = 400, max
       try { differs = !!(await isMismatch(candidate)); } catch { differs = false; }
       if (differs) { accepted = candidate; break; }
     }
-    if (!accepted) break;
+    if (!accepted) {
+      stop = evals >= maxEvaluations ? 'budget' : candidates.length > maxCandidates ? 'candidate-limit' : 'fixpoint';
+      break;
+    }
     best = accepted; bestKey = canonical(best); seen.add(bestKey);
   }
-  return { value: best, evaluations: evals, fromTokens: inputKey.length, toTokens: bestKey.length };
+  return { value: best, evaluations: evals, fromTokens: inputKey.length, toTokens: bestKey.length,
+    stop, converged: stop === 'fixpoint', exhausted: stop === 'budget' };
 }

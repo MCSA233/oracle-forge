@@ -4,7 +4,8 @@
   "description": "Seal the original's behavior before any rewrite — sealed behavioral exams + differential oracle.",
   "type": "module",
   "bin": {
-    "oracle-forge": "bin/oracle-forge.mjs"
+    "oracle-forge": "bin/oracle-forge.mjs",
+    "oracle-forge-mcp": "bin/oracle-forge-mcp.mjs"
   },
   "scripts": {
     "test": "node --test",

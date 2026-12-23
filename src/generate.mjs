@@ -5,7 +5,8 @@ export const BOUNDARY_STR = [
   'true', 'false', 'null', 'NaN', 'Infinity', 'undefined', 'a', 'A', 'é', '中', '😀',
   '\u0000', '\u200b', '\ufeff', 'a'.repeat(256), 'a'.repeat(2048),
   '"', "'", '\\', '/', '../..', '__proto__', 'constructor', 'toString',
-  '<script>', '&amp;', '%20', ' null ', '9007199254740993'
+  '<script>', '&amp;', '%20', ' null ', '9007199254740993',
+  'a"b', 'say "hi"', '"quoted"', '  padded  ', 'hello\u00a0world', 'A, B, "C"'
 ];
 export const BOUNDARY_NUM = [0, -1, 1, -2, 2, 0.5, -0.5, 0.1, -0.1, 10, 100, 1000, 1e9, -1e9,
   2147483647, 2147483648, 9007199254740991, 1e-9, 3.14159];
@@ -130,7 +131,7 @@ export function genMutation(seed, rng, keys) {
   if (typeof nv === 'string') {
     if (nv.length === 0) nv = 'a';
     else if (rng() < 0.35) nv = nv.slice(0, Math.floor(nv.length / 2));
-    else if (rng() < 0.5) nv = nv + pick(rng, [' ', 'a', '0', '_', '\n']);
+    else if (rng() < 0.5) nv = nv + pick(rng, [' ', 'a', '0', '_', '\n', '"', '\\']);
     else if (rng() < 0.5) nv = nv.slice(1);
     else nv = nv.slice(0, -1);
   } else if (typeof nv === 'number') {
@@ -180,5 +181,5 @@ export function generateCases(seeds, { count = 200, seed = '1' } = {}) {
     else { value = genType(base, rng); var cat = 'type'; }
     add(value, cat);
   }
-  return { cases: out, categories, requested: target, generated: out.length, attempts };
+  return { cases: out, categories, requested: count, target, generated: out.length, attempts };
 }

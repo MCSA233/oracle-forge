@@ -88,3 +88,32 @@ export function truncate(v, max = 240) {
 export function ms(n) {
   return Number.isFinite(n) ? (n < 10 ? n.toFixed(1) : Math.round(n)) + ' ms' : '—';
 }
+
+// JS JSON.parse turns 1e400 into Infinity (and JSON.stringify turns it back into null).
+// Preserve the exact numeric token as a small tagged object instead of silently corrupting it.
+export const NUM_TAG = '$number';
+function isNumTag(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 &&
+    typeof v[NUM_TAG] === 'string' && /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(v[NUM_TAG]);
+}
+export function parseJson(text) {
+  return JSON.parse(text, (key, value, ctx) => {
+    if (typeof value === 'number' && !Number.isFinite(value)) return { [NUM_TAG]: ctx && ctx.source ? ctx.source : String(value) };
+    return value;
+  });
+}
+/** Serialize JSON values for runner stdin; tagged huge numbers become raw JSON numbers. */
+export function stringifyJson(value) {
+  if (typeof JSON.rawJSON !== 'function') return JSON.stringify(value);
+  return JSON.stringify(value, (key, v) => isNumTag(v) ? JSON.rawJSON(v[NUM_TAG]) : v);
+}
+/** Iterative depth guard; deep JSON must never turn a recursion into a stack overflow. */
+export function depthExceeds(root, max = 128) {
+  const stack = [[root, 0]];
+  while (stack.length) {
+    const [v, d] = stack.pop();
+    if (d > max) return true;
+    if (v !== null && typeof v === 'object') for (const k of Object.keys(v)) stack.push([v[k], d + 1]);
+  }
+  return false;
+}

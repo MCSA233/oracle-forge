@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { sameValue } from './util.mjs';
+import { sameValue, parseJson, stringifyJson, depthExceeds } from './util.mjs';
 import { performance } from 'node:perf_hooks';
 
 export const MAX_OUTPUT = 2 * 1024 * 1024;
@@ -47,22 +47,30 @@ export async function runCommand(command, input, { timeoutMs = 2000, cwd = proce
     });
     child.on('error', (err) => { spawnError = err; finish(); });
     child.on('close', (code, signal) => { finish(code, signal); });
-    try { child.stdin.end(JSON.stringify(input) + '\n'); } catch {}
+    child.stdin.on('error', () => {}); // candidate may exit before consuming a large stdin (EPIPE/EOF)
+    child.stdout.on('error', () => {});
+    child.stderr.on('error', () => {});
+    try { child.stdin.end(stringifyJson(input) + '\n'); } catch {}
     function finish(code, signal) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       const durationMs = performance.now() - started;
       let outcome;
+      const missing = code !== 0 && (code === 127 || /is not recognized as an internal or external command|不是内部或外部命令|command not found/i.test(stderr));
       if (timedOut) outcome = { ok: false, code: 'timeout' };
       else if (oversized) outcome = { ok: false, code: 'oversized' };
       else if (spawnError) outcome = { ok: false, code: 'spawn_error' };
+      else if (missing) outcome = { ok: false, code: 'command_not_found' };
       else if (code === 0) {
-        try { outcome = { ok: true, value: JSON.parse(Buffer.concat(chunks).toString('utf8')) }; }
+        try {
+          const value = parseJson(Buffer.concat(chunks).toString('utf8'));
+          outcome = depthExceeds(value) ? { ok: false, code: 'too_deep' } : { ok: true, value };
+        }
         catch { outcome = { ok: false, code: 'invalid_json' }; }
       } else if (signal) outcome = { ok: false, code: 'signal:' + signal };
       else outcome = { ok: false, code: 'exit:' + code };
-      resolve({ outcome, durationMs, stderr });
+      resolve({ outcome, durationMs, stderr, setupError: !!spawnError || missing || outcome.code === 'spawn_error' });
     }
   });
 }

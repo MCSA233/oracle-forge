@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FORMAT, sealOf, validateExam, ExamError } from '../src/exam.mjs';
+import { FORMAT, sealOf, validateExam, ExamError, readSeeds } from '../src/exam.mjs';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 function tinyExam() {
   const e = { format:FORMAT, name:'tiny', oldCommand:'node old.mjs', createdAt:'2026-01-01T00:00:00Z',
@@ -30,4 +33,21 @@ test('validateExam rejects unknown format and empty cases', () => {
   const e = tinyExam();
   assert.throws(() => validateExam({...e, format:'v999'}), /unsupported format/);
   assert.throws(() => validateExam({...e, cases:[]}), /non-empty/);
+});
+
+
+test('readSeeds enforces the 1 MiB cap in UTF-8 bytes, not JS character count', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'oracle-forge-seed-'));
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const f = join(dir, 'cjk.jsonl');
+  await writeFile(f, JSON.stringify('中'.repeat(400000)) + '\n');
+  await assert.rejects(readSeeds(f), /larger than 1 MiB/);
+});
+
+test('readSeeds rejects overly deep JSON with a friendly error instead of overflowing the stack', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'oracle-forge-seed-'));
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const f = join(dir, 'deep.jsonl');
+  await writeFile(f, '['.repeat(5000) + '0' + ']'.repeat(5000) + '\n');
+  await assert.rejects(readSeeds(f), /nested deeper than 128 levels/);
 });

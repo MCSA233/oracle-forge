@@ -1,0 +1,42 @@
+{
+  "measuredAt": "2026-12-23T16:00:33.927Z",
+  "files": [
+    {
+      "file": "src\\exam.mjs",
+      "lines": 196,
+      "nonblank": 182
+    },
+    {
+      "file": "src\\generate.mjs",
+      "lines": 186,
+      "nonblank": 172
+    },
+    {
+      "file": "src\\runner.mjs",
+      "lines": 83,
+      "nonblank": 78
+    },
+    {
+      "file": "src\\shrink.mjs",
+      "lines": 125,
+      "nonblank": 118
+    },
+    {
+      "file": "src\\util.mjs",
+      "lines": 120,
+      "nonblank": 108
+    },
+    {
+      "file": "bin\\oracle-forge-mcp.mjs",
+      "lines": 121,
+      "nonblank": 115
+    },
+    {
+      "file": "bin\\oracle-forge.mjs",
+      "lines": 178,
+      "nonblank": 163
+    }
+  ],
+  "totalLines": 1009,
+  "nonblankLines": 936
+}

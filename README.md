@@ -1,0 +1,208 @@
+# Oracle Forge
+
+**Seal the original's behavior before any rewrite.**
+
+> REA helps your agent understand what an app does. Oracle Forge helps you check whether the rewrite still does the same thing.
+
+Oracle Forge turns an existing implementation into a **sealed behavioral exam**: a finite set of generated boundary inputs plus the original's recorded outputs, bound by a SHA-256 seal. Any AI rewrite, migration, upgrade or port can then sit that exam. The first mismatch is shrunk into a minimal counterexample — and the verdict is never an LLM's opinion.
+
+**Status: v0.1.0, local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge.
+
+---
+
+## The problem
+
+"All tests pass" is weak evidence for a rewrite.
+
+- Humans write tests around the examples they thought of. A confident rewrite is especially good at passing those.
+- A 2026 study, *[Passing Parity Is Not Preserving Behaviour](https://dl.acm.org/doi/abs/10.1145/3843775.3844550)*, reports that 40.8% of translations that passed parity tests had actually diverged.
+- REA (508k★, Dec 2026) made it possible for agents to inspect black-box software — but its own docs say its evidence is not ground truth; it does not generate the oracle that judges a reconstruction.
+
+**If the original is available, you do not need to guess the tests. Let the original write the exam.**
+
+## Demo: the bug five seeds missed
+
+The fixture is a small CSV-field escaper. The rewrite handles commas and newlines, but forgets to double an embedded quote.
+
+Five hand-written seeds all pass:
+
+~~~jsonl
+"Alice"
+"Bob, Jr."
+"line1\nline2"
+""
+"plain text"
+~~~
+
+Oracle Forge seals 60 cases from those seeds, then judges the rewrite:
+
+~~~text
+Oracle Forge · FAIL
+  4 of 60 sealed cases diverged
+
+  first mismatch  c0042 [mutation]  (minimized)
+  input     "\""
+  expected  {"ok":true,"value":"\"\"\"\""}
+  actual    {"ok":true,"value":"\"\"\""}
+  diff      $
+  shrink    16 → 4 chars  (91 probes, 185 runner calls)
+
+  NOT A PROOF: a pass means only that these sealed cases matched; unseen inputs can still diverge.
+~~~
+
+After the one-line fix, the same sealed exam passes:
+
+~~~text
+Oracle Forge · PASS_ON_SEALED_EXAM
+  0 of 60 sealed cases diverged
+~~~
+
+The full captured transcript is in [docs/demo-output.txt](docs/demo-output.txt). Run it yourself with node scripts/demo.mjs.
+
+## Quick start (Node >= 24)
+
+No dependencies. No install step. No network.
+
+~~~powershell
+# from the repo root
+node --test                      # 36 tests
+node scripts/demo.mjs            # FAIL -> fix -> PASS (about 17s)
+
+# seal an exam from the ORIGINAL
+node bin/oracle-forge.mjs seal --old "node examples/01-csv-escape/old.mjs" ^
+  --seeds examples/01-csv-escape/seeds.jsonl --cases 60 --seed 9 ^
+  --out examples/01-csv-escape/.forge --name "csv field rewrite"
+
+# judge a CANDIDATE against that same, untouched exam
+node bin/oracle-forge.mjs judge --exam examples/01-csv-escape/.forge/exam.json ^
+  --new "node examples/01-csv-escape/new.mjs"
+# exit 0 = PASS_ON_SEALED_EXAM, 1 = FAIL, 2 = INVALID / usage / runner setup error
+
+# after fixing the candidate, judge again (do NOT reseal)
+node bin/oracle-forge.mjs judge --exam examples/01-csv-escape/.forge/exam.json ^
+  --new "node examples/01-csv-escape/fixed.mjs"
+~~~
+
+PowerShell uses ^ for line continuation; on bash use \.
+
+Useful flags: --json for machine-readable output, --timeout MS (default 2000, max 2147483647), --seed N for deterministic generation, --old CMD on judge to override the original runner for shrinking, --no-shrink to skip shrinking.
+
+### Runner protocol
+
+A runner is any command that repeats this for one input:
+
+1. read **one JSON value** (a single line) from stdin;
+2. write **one JSON value** to stdout and exit 0;
+3. on an invalid input, exit non-zero (that is recorded as a real error outcome).
+
+For a library function, wrap it in a 10-line CLI. Example Node runner:
+
+~~~js
+let raw = '';
+for await (const c of process.stdin) raw += c;
+const input = JSON.parse(raw);
+process.stdout.write(JSON.stringify(myFunction(input)));
+~~~
+
+Seeds are JSONL: one JSON value per line. You give 3–10 realistic examples; Oracle Forge generates the rest.
+
+## What Oracle Forge does
+
+1. **Seal** — from your seeds it generates boundary, structural-mutation, type-crossing and raw-seed cases; runs the **original** on every case; writes exam.json with expected outcomes and a SHA-256 seal over format, name, oldCommand and cases.
+2. **Judge** — verifies the seal, runs the **candidate** on the identical inputs, compares canonical JSON. No model is involved.
+3. **Shrink** — on the first mismatch it tries smaller inputs that still make old and new disagree; all rounds are deterministic. It reports whether it reached a fixpoint or merely hit its budget (198 candidate probes, at most 399 runner calls), so "minimized" is never claimed without evidence.
+4. **Report** — exact input, expected outcome, actual outcome, first diff path, shrink path, and this unavoidable caveat: **PASS_ON_SEALED_EXAM is not a proof of equivalence**.
+
+Single-call outcomes are compared this way: success values canonically (object key order irrelevant, array order matters), errors by code. Error messages are not compared in v0.1.
+
+### What is sealed (and what is not)
+
+- The seal covers format, name, oldCommand and every case input/expected pair.
+- Edit one character of an exam after sealing → judge returns INVALID (exit 2) before running the candidate.
+- **Seal is integrity, not identity.** Anyone who can write the exam can recompute the hash. For stronger public commitment, commit exam.json to git and publish the commit hash.
+- The candidate must not be given the expected outputs for a truly blind evaluation. This is an honest pre-registration workflow, not a cryptographic commitment scheme.
+
+## Why not just...
+
+| Existing thing | What it does | What Oracle Forge adds |
+|---|---|---|
+| Unit/golden tests | You first think of the cases | The original writes the expected answers; boundary inputs are generated for you |
+| Property-based testing | You write properties/invariants | You only need an executable original; the oracle is observed behavior |
+| [REA](https://github.com/morluto/rea) | Understands a black box down to binaries | Does not judge a reconstruction; Oracle Forge is the sealed behavioral judge you run after understanding |
+| [zerodiff](https://github.com/Hoos92/zerodiff) (0★ at writing) | Records real calls and replays them against a rewrite | Active boundary/mutation generation, sealed-before-candidate workflow, shrink + explicit convergence status |
+| [port-anything](https://github.com/karolkulesza/port-anything) | Reads --help and generates CLI cases | Language-agnostic JSONL protocol, sealed exam, shrink, judge does not need the original except for shrinking |
+| vibemin / patchslim / patchsift / slopcut / hunk-ablation / commit-delta | Ask which hunks a passing patch still needs | Not patch minimization: compares two complete implementations' behavior and hunts counterexamples |
+
+We checked these neighbors before building; this is a new combination, not a wrapper around any of them. If you know a closer tool, open an issue — the README should be honest about prior art.
+
+## What it is not (v0.1 limits)
+
+- **Not a proof.** A finite exam cannot prove equivalence. Unseen inputs can still diverge.
+- **Not a static analyzer.** It does not read the rewrite's code; old and new are black boxes.
+- **Not a fuzzer for stateful systems.** It compares one input → one output per process. Files, DB state, network, timing, randomness and state across calls are not modeled.
+- **Not immune to nondeterminism.** The original is replayed on the first mismatch before shrinking; if it no longer reproduces its sealed outcome, shrink is skipped. A nondeterministic original can still produce a noisy exam. A stability probe is on the roadmap.
+- **Not exhaustive over types.** Seed/boundary mutation is deliberately dumb and deterministic; it is a strong net for common edge cases, not semantic analysis.
+- **Not sandboxed.** A runner is arbitrary code you chose to run. Do not run untrusted runners or seal secrets.
+- **Not super fast.** Each case starts a process. The 60-case demo takes ~13 s including shrink; a PASS takes ~3 s.
+- Errors are compared only by code (exit code / timeout), not by message or type.
+- Node >=24 (uses JSON.parse source-text access + JSON.rawJSON to handle huge valid JSON numbers without collapsing them to Infinity/null).
+
+## Agent-native by design
+
+- **MCP server** (stdio, JSON-RPC, no dependencies): node bin/oracle-forge-mcp.mjs
+  - oracle_seal — oldCommand, seeds[] or seedsPath, cases, seed, outDir, name, timeoutMs, cwd
+  - oracle_judge — examPath, newCommand, oldCommand?, timeoutMs?, noShrink?, cwd?
+  - oracle_inspect — examPath
+- **Skill**: [skills/oracle-forge/SKILL.md](skills/oracle-forge/SKILL.md) teaches an agent the hard rules: seal before rewrite, never edit exam, fail loudly on counterexample, never say "equivalent" from a PASS.
+- Example MCP configuration (adjust the absolute path):
+~~~json
+{
+  "mcpServers": {
+    "oracle-forge": {
+      "command": "node",
+      "args": ["C:/path/to/OracleForge/bin/oracle-forge-mcp.mjs"]
+    }
+  }
+}
+~~~
+
+## Verification
+
+- 36 tests, 100% pass: node --test (unit + CLI + MCP + regression tests).
+- Independent red-team audit (2026-12-23) found 3 release blockers and 5 other issues. All were fixed and now have regression tests. See [docs/RED_TEAM.md](docs/RED_TEAM.md).
+  - early-exit candidate + 300 KB stdin: now returns a normal FAIL JSON, not an uncaught EPIPE;
+  - JSON 1e400: preserved as a tagged raw number, no Infinity/null corruption;
+  - missing runner: setup error (exit 2), never a vacuous exam that a bad command can PASS;
+  - timeout overflow, shrink ≤400 runner calls, byte-based seed limit, depth guard.
+- Demo: 4/60 mismatches found on the buggy rewrite, shrink 16 → 4 chars; fixed rewrite 60/60 PASS. One command: node scripts/demo.mjs.
+- CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
+- LOC gate: v0.1 → v0.2 nonblank source must be ≤50%. Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
+
+## Repository map
+
+- src/util.mjs — canonical JSON, diff, raw-number handling, PRNG
+- src/generate.mjs — deterministic seeds / boundary / mutation / type generator
+- src/runner.mjs — JSONL process runner, timeout, output cap, error classification
+- src/shrink.mjs — greedy deterministic counterexample shrinker
+- src/exam.mjs — sealing, hash validation, judging, result summaries
+- bin/oracle-forge.mjs — CLI
+- bin/oracle-forge-mcp.mjs — MCP stdio server
+- skills/oracle-forge/SKILL.md — agent workflow
+- examples/01-csv-escape/ — runnable FAIL→fix→PASS fixture
+- tests/ — 36 tests + fixtures
+- docs/ — SPEC, THREAT_MODEL, PLAN, RED_TEAM, LOC, demo transcript
+
+## Roadmap (after v0.2)
+
+- v0.3: HTTP adapter; --repeat stability check; config-based runners without shell quoting; auto-harvest seeds from docs/tests/examples.
+- v0.4: GitHub Action that seals on the base commit and judges candidates; public “sealed exams” for popular rewrites.
+- Later: coverage-guided input generation, stateful adapters, multi-language examples, Windows-friendly binary distribution.
+- Not planned: a model-based judge, hosted data collection, claims of formal equivalence.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Naming
+
+"Oracle Forge" is a working name (a tiny unrelated 0★ repo uses a similar name; no npm publish yet). We will check npm/GitHub availability and rename before any public launch. We will not fabricate stars, users, benchmarks, or "production-ready" claims.

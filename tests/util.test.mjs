@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canonical, sameValue, firstDiff, hashSeed, mulberry32, tokens } from '../src/util.mjs';
+import { canonical, sameValue, firstDiff, hashSeed, mulberry32, tokens, parseJson, stringifyJson, depthExceeds } from '../src/util.mjs';
 
 test('canonical sorts object keys and preserves array order', () => {
   assert.equal(canonical({b:1,a:{z:true,y:[2,1]}}), '{"a":{"y":[2,1],"z":true},"b":1}');
@@ -34,4 +34,18 @@ test('hashSeed and mulberry32 are deterministic and varied', () => {
 
 test('tokens is canonical JSON length', () => {
   assert.equal(tokens({a:1}), canonical({a:1}).length);
+});
+
+
+test('non-finite JSON numbers are preserved as raw tokens, not Infinity/null', () => {
+  const v = parseJson('{"a":1e400,"b":[1e309,2]}');
+  assert.deepEqual(v, {a:{$number:'1e400'}, b:[{$number:'1e309'}, 2]});
+  assert.equal(stringifyJson(v), '{"a":1e400,"b":[1e309,2]}');
+  assert.doesNotThrow(() => canonical(v));
+});
+
+test('depthExceeds is iterative and catches deep JSON without stack overflow', () => {
+  let deep = 0; for (let i=0;i<5000;i++) deep=[deep];
+  assert.equal(depthExceeds(deep), true);
+  assert.equal(depthExceeds({a:[1,2,3]}), false);
 });

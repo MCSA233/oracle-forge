@@ -1,16 +1,16 @@
 {
   "format": "oracle-forge/exam/v1",
   "name": "csv field rewrite",
-  "createdAt": "2026-12-23T15:48:08.619Z",
+  "createdAt": "2026-12-23T15:50:58.372Z",
   "oldCommand": "node examples/01-csv-escape/old.mjs",
   "generator": {
-    "seed": "7",
+    "seed": "9",
     "requested": 60,
     "seedCount": 5,
     "categories": {
       "seed": 5,
-      "boundary": 29,
-      "mutation": 19,
+      "boundary": 30,
+      "mutation": 18,
       "type": 7
     }
   },
@@ -62,186 +62,42 @@
     },
     {
       "id": "c0006",
-      "category": "mutation",
-      "input": "line1\nline2 ",
+      "category": "boundary",
+      "input": "<script>",
       "expected": {
         "ok": true,
-        "value": "\"line1\nline2 \""
+        "value": "<script>"
       }
     },
     {
       "id": "c0007",
       "category": "boundary",
-      "input": "0",
+      "input": "A",
       "expected": {
         "ok": true,
-        "value": "0"
+        "value": "A"
       }
     },
     {
       "id": "c0008",
-      "category": "mutation",
-      "input": "Alice\n",
+      "category": "boundary",
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "expected": {
         "ok": true,
-        "value": "\"Alice\n\""
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     {
       "id": "c0009",
       "category": "boundary",
-      "input": "中",
-      "expected": {
-        "ok": true,
-        "value": "中"
-      }
-    },
-    {
-      "id": "c0010",
-      "category": "boundary",
-      "input": "/",
-      "expected": {
-        "ok": true,
-        "value": "/"
-      }
-    },
-    {
-      "id": "c0011",
-      "category": "mutation",
-      "input": "plain",
-      "expected": {
-        "ok": true,
-        "value": "plain"
-      }
-    },
-    {
-      "id": "c0012",
-      "category": "mutation",
-      "input": "Bob,",
-      "expected": {
-        "ok": true,
-        "value": "\"Bob,\""
-      }
-    },
-    {
-      "id": "c0013",
-      "category": "boundary",
-      "input": "\\",
-      "expected": {
-        "ok": true,
-        "value": "\\"
-      }
-    },
-    {
-      "id": "c0014",
-      "category": "boundary",
-      "input": "01",
-      "expected": {
-        "ok": true,
-        "value": "01"
-      }
-    },
-    {
-      "id": "c0015",
-      "category": "boundary",
-      "input": "null",
-      "expected": {
-        "ok": true,
-        "value": "null"
-      }
-    },
-    {
-      "id": "c0016",
-      "category": "mutation",
-      "input": "Alic",
-      "expected": {
-        "ok": true,
-        "value": "Alic"
-      }
-    },
-    {
-      "id": "c0017",
-      "category": "boundary",
-      "input": "toString",
-      "expected": {
-        "ok": true,
-        "value": "toString"
-      }
-    },
-    {
-      "id": "c0018",
-      "category": "boundary",
-      "input": "../..",
-      "expected": {
-        "ok": true,
-        "value": "../.."
-      }
-    },
-    {
-      "id": "c0019",
-      "category": "boundary",
-      "input": "'",
-      "expected": {
-        "ok": true,
-        "value": "'"
-      }
-    },
-    {
-      "id": "c0020",
-      "category": "boundary",
-      "input": 1000000000,
+      "input": [],
       "expected": {
         "ok": false,
         "code": "exit:1"
       }
     },
     {
-      "id": "c0021",
-      "category": "boundary",
-      "input": "\"",
-      "expected": {
-        "ok": true,
-        "value": "\"\"\"\""
-      }
-    },
-    {
-      "id": "c0022",
-      "category": "boundary",
-      "input": "​",
-      "expected": {
-        "ok": true,
-        "value": "​"
-      }
-    },
-    {
-      "id": "c0023",
-      "category": "mutation",
-      "input": "lice",
-      "expected": {
-        "ok": true,
-        "value": "lice"
-      }
-    },
-    {
-      "id": "c0024",
-      "category": "mutation",
-      "input": "Bob, Jr.0",
-      "expected": {
-        "ok": true,
-        "value": "\"Bob, Jr.0\""
-      }
-    },
-    {
-      "id": "c0025",
-      "category": "boundary",
-      "input": "1e3",
-      "expected": {
-        "ok": true,
-        "value": "1e3"
-      }
-    },
-    {
-      "id": "c0026",
+      "id": "c0010",
       "category": "mutation",
       "input": "a",
       "expected": {
@@ -250,110 +106,46 @@
       }
     },
     {
-      "id": "c0027",
+      "id": "c0011",
       "category": "boundary",
-      "input": "é",
+      "input": "../..",
       "expected": {
         "ok": true,
-        "value": "é"
+        "value": "../.."
       }
     },
     {
-      "id": "c0028",
-      "category": "boundary",
-      "input": "true",
+      "id": "c0012",
+      "category": "mutation",
+      "input": "plain text0",
       "expected": {
         "ok": true,
-        "value": "true"
+        "value": "plain text0"
       }
     },
     {
-      "id": "c0029",
+      "id": "c0013",
       "category": "type",
-      "input": 0,
+      "input": [
+        "l",
+        "i",
+        "n",
+        "e",
+        "1",
+        "\n",
+        "l",
+        "i",
+        "n",
+        "e",
+        "2"
+      ],
       "expected": {
         "ok": false,
         "code": "exit:1"
       }
     },
     {
-      "id": "c0030",
-      "category": "mutation",
-      "input": "Alicea",
-      "expected": {
-        "ok": true,
-        "value": "Alicea"
-      }
-    },
-    {
-      "id": "c0031",
-      "category": "boundary",
-      "input": {
-        "__proto__": {
-          "polluted": true
-        }
-      },
-      "expected": {
-        "ok": false,
-        "code": "exit:1"
-      }
-    },
-    {
-      "id": "c0032",
-      "category": "boundary",
-      "input": " null ",
-      "expected": {
-        "ok": true,
-        "value": " null "
-      }
-    },
-    {
-      "id": "c0033",
-      "category": "boundary",
-      "input": 1e-9,
-      "expected": {
-        "ok": false,
-        "code": "exit:1"
-      }
-    },
-    {
-      "id": "c0034",
-      "category": "boundary",
-      "input": "\n",
-      "expected": {
-        "ok": true,
-        "value": "\"\n\""
-      }
-    },
-    {
-      "id": "c0035",
-      "category": "mutation",
-      "input": "line1\nline2\n",
-      "expected": {
-        "ok": true,
-        "value": "\"line1\nline2\n\""
-      }
-    },
-    {
-      "id": "c0036",
-      "category": "mutation",
-      "input": "Bob, Jr.a",
-      "expected": {
-        "ok": true,
-        "value": "\"Bob, Jr.a\""
-      }
-    },
-    {
-      "id": "c0037",
-      "category": "mutation",
-      "input": "lain text",
-      "expected": {
-        "ok": true,
-        "value": "lain text"
-      }
-    },
-    {
-      "id": "c0038",
+      "id": "c0014",
       "category": "type",
       "input": [
         "B",
@@ -371,7 +163,142 @@
       }
     },
     {
-      "id": "c0039",
+      "id": "c0015",
+      "category": "type",
+      "input": null,
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0016",
+      "category": "mutation",
+      "input": "ine1\nline2",
+      "expected": {
+        "ok": true,
+        "value": "\"ine1\nline2\""
+      }
+    },
+    {
+      "id": "c0017",
+      "category": "mutation",
+      "input": "Bob,",
+      "expected": {
+        "ok": true,
+        "value": "\"Bob,\""
+      }
+    },
+    {
+      "id": "c0018",
+      "category": "mutation",
+      "input": "line1",
+      "expected": {
+        "ok": true,
+        "value": "line1"
+      }
+    },
+    {
+      "id": "c0019",
+      "category": "mutation",
+      "input": "line1\nline",
+      "expected": {
+        "ok": true,
+        "value": "\"line1\nline\""
+      }
+    },
+    {
+      "id": "c0020",
+      "category": "mutation",
+      "input": "Al",
+      "expected": {
+        "ok": true,
+        "value": "Al"
+      }
+    },
+    {
+      "id": "c0021",
+      "category": "boundary",
+      "input": "9007199254740993",
+      "expected": {
+        "ok": true,
+        "value": "9007199254740993"
+      }
+    },
+    {
+      "id": "c0022",
+      "category": "mutation",
+      "input": "Bob, Jr._",
+      "expected": {
+        "ok": true,
+        "value": "\"Bob, Jr._\""
+      }
+    },
+    {
+      "id": "c0023",
+      "category": "boundary",
+      "input": "0",
+      "expected": {
+        "ok": true,
+        "value": "0"
+      }
+    },
+    {
+      "id": "c0024",
+      "category": "boundary",
+      "input": "1.0",
+      "expected": {
+        "ok": true,
+        "value": "1.0"
+      }
+    },
+    {
+      "id": "c0025",
+      "category": "mutation",
+      "input": "Alicea",
+      "expected": {
+        "ok": true,
+        "value": "Alicea"
+      }
+    },
+    {
+      "id": "c0026",
+      "category": "mutation",
+      "input": "Bob, Jr",
+      "expected": {
+        "ok": true,
+        "value": "\"Bob, Jr\""
+      }
+    },
+    {
+      "id": "c0027",
+      "category": "mutation",
+      "input": "plain",
+      "expected": {
+        "ok": true,
+        "value": "plain"
+      }
+    },
+    {
+      "id": "c0028",
+      "category": "mutation",
+      "input": "line1\nline2\\",
+      "expected": {
+        "ok": true,
+        "value": "\"line1\nline2\\\""
+      }
+    },
+    {
+      "id": "c0029",
+      "category": "boundary",
+      "input": "toString",
+      "expected": {
+        "ok": true,
+        "value": "toString"
+      }
+    },
+    {
+      "id": "c0030",
       "category": "type",
       "input": [
         "A",
@@ -386,25 +313,43 @@
       }
     },
     {
-      "id": "c0040",
+      "id": "c0031",
       "category": "boundary",
-      "input": "﻿",
+      "input": " null ",
       "expected": {
         "ok": true,
-        "value": "﻿"
+        "value": " null "
       }
     },
     {
-      "id": "c0041",
+      "id": "c0032",
       "category": "boundary",
-      "input": "\r\n",
+      "input": "true",
       "expected": {
         "ok": true,
-        "value": "\"\r\n\""
+        "value": "true"
       }
     },
     {
-      "id": "c0042",
+      "id": "c0033",
+      "category": "boundary",
+      "input": "\\",
+      "expected": {
+        "ok": true,
+        "value": "\\"
+      }
+    },
+    {
+      "id": "c0034",
+      "category": "mutation",
+      "input": "Bob, Jr.\\",
+      "expected": {
+        "ok": true,
+        "value": "\"Bob, Jr.\\\""
+      }
+    },
+    {
+      "id": "c0035",
       "category": "boundary",
       "input": "\u0000",
       "expected": {
@@ -413,99 +358,164 @@
       }
     },
     {
-      "id": "c0043",
+      "id": "c0036",
+      "category": "mutation",
+      "input": "plain tex",
+      "expected": {
+        "ok": true,
+        "value": "plain tex"
+      }
+    },
+    {
+      "id": "c0037",
+      "category": "mutation",
+      "input": "Alice\\",
+      "expected": {
+        "ok": true,
+        "value": "Alice\\"
+      }
+    },
+    {
+      "id": "c0038",
       "category": "boundary",
-      "input": "NaN",
+      "input": "​",
       "expected": {
         "ok": true,
-        "value": "NaN"
+        "value": "​"
       }
     },
     {
-      "id": "c0044",
-      "category": "mutation",
-      "input": "line1\nline",
+      "id": "c0039",
+      "category": "boundary",
+      "input": "null",
       "expected": {
         "ok": true,
-        "value": "\"line1\nline\""
+        "value": "null"
       }
     },
     {
-      "id": "c0045",
-      "category": "mutation",
-      "input": "Alice0",
-      "expected": {
-        "ok": true,
-        "value": "Alice0"
-      }
-    },
-    {
-      "id": "c0046",
-      "category": "type",
-      "input": null,
+      "id": "c0040",
+      "category": "boundary",
+      "input": -1,
       "expected": {
         "ok": false,
         "code": "exit:1"
       }
     },
     {
-      "id": "c0047",
-      "category": "mutation",
-      "input": "Bob, Jr._",
+      "id": "c0041",
+      "category": "boundary",
+      "input": "\n",
       "expected": {
         "ok": true,
-        "value": "\"Bob, Jr._\""
+        "value": "\"\n\""
+      }
+    },
+    {
+      "id": "c0042",
+      "category": "mutation",
+      "input": "line1\nline2\"",
+      "expected": {
+        "ok": true,
+        "value": "\"line1\nline2\"\"\""
+      }
+    },
+    {
+      "id": "c0043",
+      "category": "boundary",
+      "input": "\r\n",
+      "expected": {
+        "ok": true,
+        "value": "\"\r\n\""
+      }
+    },
+    {
+      "id": "c0044",
+      "category": "boundary",
+      "input": "\"",
+      "expected": {
+        "ok": true,
+        "value": "\"\"\"\""
+      }
+    },
+    {
+      "id": "c0045",
+      "category": "boundary",
+      "input": "/",
+      "expected": {
+        "ok": true,
+        "value": "/"
+      }
+    },
+    {
+      "id": "c0046",
+      "category": "boundary",
+      "input": "  ",
+      "expected": {
+        "ok": true,
+        "value": "  "
+      }
+    },
+    {
+      "id": "c0047",
+      "category": "mutation",
+      "input": "Bob, Jr.a",
+      "expected": {
+        "ok": true,
+        "value": "\"Bob, Jr.a\""
       }
     },
     {
       "id": "c0048",
       "category": "boundary",
-      "input": "1.0",
+      "input": "say \"hi\"",
       "expected": {
         "ok": true,
-        "value": "1.0"
+        "value": "\"say \"\"hi\"\"\""
       }
     },
     {
       "id": "c0049",
-      "category": "mutation",
-      "input": "line1\nline2a",
+      "category": "type",
+      "input": {
+        "value": ""
+      },
       "expected": {
-        "ok": true,
-        "value": "\"line1\nline2a\""
+        "ok": false,
+        "code": "exit:1"
       }
     },
     {
       "id": "c0050",
-      "category": "mutation",
-      "input": "Al",
+      "category": "boundary",
+      "input": "  padded  ",
       "expected": {
         "ok": true,
-        "value": "Al"
+        "value": "  padded  "
       }
     },
     {
       "id": "c0051",
       "category": "boundary",
-      "input": " ",
+      "input": "﻿",
       "expected": {
         "ok": true,
-        "value": " "
+        "value": "﻿"
       }
     },
     {
       "id": "c0052",
-      "category": "boundary",
-      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "category": "mutation",
+      "input": "lice",
       "expected": {
         "ok": true,
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "value": "lice"
       }
     },
     {
       "id": "c0053",
-      "category": "type",
-      "input": 1,
+      "category": "boundary",
+      "input": -1000000000,
       "expected": {
         "ok": false,
         "code": "exit:1"
@@ -513,37 +523,28 @@
     },
     {
       "id": "c0054",
-      "category": "type",
-      "input": [
-        "p",
-        "l",
-        "a",
-        "i",
-        "n",
-        " ",
-        "t",
-        "e",
-        "x",
-        "t"
-      ],
+      "category": "boundary",
+      "input": "constructor",
+      "expected": {
+        "ok": true,
+        "value": "constructor"
+      }
+    },
+    {
+      "id": "c0055",
+      "category": "boundary",
+      "input": 3.14159,
       "expected": {
         "ok": false,
         "code": "exit:1"
       }
     },
     {
-      "id": "c0055",
-      "category": "mutation",
-      "input": "line1",
-      "expected": {
-        "ok": true,
-        "value": "line1"
-      }
-    },
-    {
       "id": "c0056",
       "category": "type",
-      "input": 8,
+      "input": {
+        "value": "Bob, Jr."
+      },
       "expected": {
         "ok": false,
         "code": "exit:1"
@@ -552,39 +553,39 @@
     {
       "id": "c0057",
       "category": "boundary",
-      "input": 2147483648,
+      "input": "A, B, \"C\"",
+      "expected": {
+        "ok": true,
+        "value": "\"A, B, \"\"C\"\"\""
+      }
+    },
+    {
+      "id": "c0058",
+      "category": "type",
+      "input": 0,
       "expected": {
         "ok": false,
         "code": "exit:1"
       }
     },
     {
-      "id": "c0058",
-      "category": "boundary",
-      "input": "&amp;",
-      "expected": {
-        "ok": true,
-        "value": "&amp;"
-      }
-    },
-    {
       "id": "c0059",
       "category": "boundary",
-      "input": "😀",
+      "input": "false",
       "expected": {
         "ok": true,
-        "value": "😀"
+        "value": "false"
       }
     },
     {
       "id": "c0060",
-      "category": "mutation",
-      "input": "plain text_",
+      "category": "boundary",
+      "input": "hello world",
       "expected": {
         "ok": true,
-        "value": "plain text_"
+        "value": "hello world"
       }
     }
   ],
-  "seal": "sha256:8bfbef644ad20801a29db829e1f7893fca9cd27a8423e26b7764a64954983b21"
+  "seal": "sha256:2256e5ad20e67098b03314da1de352850c886987248c00fb969f9567e58f7302"
 }

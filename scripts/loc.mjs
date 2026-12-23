@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const root = process.cwd();
 const dirs = ['src', 'bin'];
@@ -16,4 +16,11 @@ for (const f of files) {
 }
 const out = { measuredAt: new Date().toISOString(), files: rows, totalLines: total, nonblankLines: nonblank };
 console.log(JSON.stringify(out, null, 2));
-if (process.argv.includes('--save')) writeFileSync(join(root, 'docs', 'loc-' + (process.argv[2] || 'current') + '.json'), JSON.stringify(out, null, 2) + '\n');
+const saveAt = process.argv.indexOf('--save');
+if (saveAt >= 0) writeFileSync(join(root, 'docs', 'loc-' + (process.argv[saveAt + 1] || 'current') + '.json'), JSON.stringify(out, null, 2) + '\n');
+if (process.argv.includes('--check')) {
+  const base = JSON.parse(readFileSync(join(root, 'docs', 'loc-v0.1.json'), 'utf8'));
+  const pass = out.nonblankLines * 2 <= base.nonblankLines && out.totalLines * 2 <= base.totalLines;
+  console.log('LOC GATE ' + (pass ? 'PASS' : 'FAIL') + ': v0.1 ' + base.nonblankLines + ' -> current ' + out.nonblankLines + ' nonblank; v0.1 ' + base.totalLines + ' -> current ' + out.totalLines + ' total (need <=50%)');
+  process.exitCode = pass ? 0 : 1;
+}

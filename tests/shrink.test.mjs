@@ -28,3 +28,19 @@ test('shrinker returns the input unchanged when nothing smaller fails', async ()
   const s = await shrinkInput('x', async v => v === 'x', {maxEvaluations: 10});
   assert.equal(s.value, 'x');
 });
+
+
+test('shrinker reports budget exhaustion honestly and never claims convergence', async () => {
+  const isMismatch = async (v) => !!v && !Array.isArray(v) && typeof v === 'object' && v.flag === true;
+  const s = await shrinkInput({flag:true, payload:'x'.repeat(5000), extra:Array.from({length:40}, (_,i)=>i)}, isMismatch, {maxEvaluations:2, maxCandidates:10});
+  assert.equal(s.exhausted, true);
+  assert.equal(s.converged, false);
+  assert.equal(s.stop, 'budget');
+  assert.ok(s.evaluations <= 2);
+});
+
+test('a tiny fixpoint is reported as converged', async () => {
+  const s = await shrinkInput('x', async v => v === 'x', {maxEvaluations:20});
+  assert.equal(s.converged, true);
+  assert.equal(s.exhausted, false);
+});

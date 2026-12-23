@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCommand, outcomesEqual } from '../src/runner.mjs';
+import { parseJson } from '../src/util.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const cmd = (name) => '"' + process.execPath + '" "' + join(ROOT, 'tests', 'fixtures', name + '.mjs') + '"';
@@ -34,4 +35,17 @@ test('outcomesEqual compares values canonically, errors by code', () => {
   assert.equal(outcomesEqual({ok:false,code:'exit:1'},{ok:false,code:'exit:1'}), true);
   assert.equal(outcomesEqual({ok:false,code:'exit:1'},{ok:false,code:'exit:2'}), false);
   assert.equal(outcomesEqual({ok:false,code:'exit:1'},{ok:true,value:null}), false);
+});
+
+
+test('runner accepts valid 1e400 output as a preserved JSON number', async () => {
+  const r = await runCommand(cmd('num1e400'), {x:1});
+  assert.deepEqual(r.outcome, {ok:true, value:{$number:'1e400'}});
+});
+
+test('runner flags a missing command as a setup error instead of a normal fail', async () => {
+  const r = await runCommand('definitely-not-a-command-for-oracle-forge-xyz', 'x');
+  assert.equal(r.outcome.ok, false);
+  assert.equal(r.outcome.code, 'command_not_found');
+  assert.equal(r.setupError, true);
 });

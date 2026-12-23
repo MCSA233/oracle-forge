@@ -32,6 +32,11 @@ A PASS IS NOT A PROOF OF EQUIVALENCE. It only covers the sealed cases.
 
 const VALUE_OPTS = new Set(['old', 'new', 'seeds', 'exam', 'out', 'cases', 'seed', 'timeout', 'name']);
 const BOOL_OPTS = new Set(['json', 'no-shrink', 'help', 'version']);
+const ALLOWED = {
+  seal: new Set(['old','seeds','out','cases','seed','timeout','name','json','help']),
+  judge: new Set(['exam','new','old','timeout','no-shrink','json','help']),
+  inspect: new Set(['exam','json','help']),
+};
 let fatal = false;
 
 function die(message) {
@@ -60,10 +65,10 @@ function parse(argv) {
   return o;
 }
 
-function positiveInt(v, name, fallback) {
+function positiveInt(v, name, fallback, max = Number.MAX_SAFE_INTEGER) {
   if (v === undefined) return fallback;
   const n = Number(v);
-  if (!Number.isInteger(n) || n <= 0) { die('--' + name + ' must be a positive integer'); return fallback; }
+  if (!Number.isInteger(n) || n <= 0 || n > max) { die('--' + name + ' must be an integer between 1 and ' + max); return fallback; }
   return n;
 }
 
@@ -99,8 +104,11 @@ function print(result, json) {
       console.log('  actual    ' + truncate(c.actual, 300));
       if (c.diff) console.log('  diff      ' + c.diff.path);
       if (result.shrink) {
-        if (result.shrink.fromTokens > result.shrink.toTokens) console.log('  shrink    ' + result.shrink.fromTokens + ' → ' + result.shrink.toTokens + ' chars  (' + result.shrink.evaluations + ' probes)');
-        else if (result.shrink.fromTokens) console.log('  shrink    no smaller counterexample found (' + result.shrink.toTokens + ' chars; ' + result.shrink.evaluations + ' probes)');
+        if (result.shrink.fromTokens > result.shrink.toTokens) {
+          console.log('  shrink    ' + result.shrink.fromTokens + ' → ' + result.shrink.toTokens + ' chars  (' + result.shrink.evaluations + ' probes, ' + result.shrink.runnerCalls + ' runner calls)' + (result.shrink.converged ? '' : '  [limit reached; NOT proven minimal]'));
+        } else if (result.shrink.fromTokens) {
+          console.log('  shrink    no smaller counterexample found (' + result.shrink.toTokens + ' chars; ' + result.shrink.evaluations + ' probes)' + (result.shrink.converged ? '' : '  [limit reached; NOT proven minimal]'));
+        }
         else if (result.shrink.skipped) console.log('  shrink    skipped — ' + result.shrink.reason);
         else if (result.shrink.error) console.log('  shrink    failed — ' + result.shrink.error);
       }
@@ -120,8 +128,9 @@ async function main() {
   if (fatal) return;
   if (o._.length) { die('unexpected argument: ' + o._[0]); return; }
   if (command !== 'seal' && command !== 'judge' && command !== 'inspect') { die('unknown command: ' + command); return; }
+  for (const key of Object.keys(o)) if (key !== '_' && !ALLOWED[command].has(key)) { die('option --' + key + ' is not valid for ' + command); return; }
   const json = !!o.json;
-  const timeoutMs = positiveInt(o.timeout, 'timeout', 2000);
+  const timeoutMs = positiveInt(o.timeout, 'timeout', 2000, 2147483647);
   if (fatal) return;
 
   try {
@@ -129,7 +138,7 @@ async function main() {
       if (!o.old) return die('seal needs --old CMD');
       if (!o.seeds) return die('seal needs --seeds FILE');
       const seeds = await readSeeds(o.seeds);
-      const c = positiveInt(o.cases, 'cases', 200);
+      const c = positiveInt(o.cases, 'cases', 200, 100000);
       if (fatal) return;
       const r = await sealExam({ oldCommand: o.old, seeds, outDir: o.out || '.oracle-forge', count: c, seed: o.seed === undefined ? '1' : String(o.seed), timeoutMs, name: o.name || 'sealed exam' });
       print({ command: 'seal', ok: true, name: r.exam.name, seal: r.exam.seal, cases: r.exam.cases.length, categories: r.exam.generator.categories, exam: r.examPath, elapsedMs: r.elapsedMs }, json);
