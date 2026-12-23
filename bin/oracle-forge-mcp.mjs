@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { readSeeds, readExam, sealExam, judgeExam, inspectExam } from '../src/exam.mjs';
 
-const VERSION = '0.2.1', PROTOCOL = '2025-06-18';
+const VERSION = '0.2.2', PROTOCOL = '2025-06-18';
 const TOOLS = JSON.parse(await readFile(new URL('../docs/mcp-tools.json', import.meta.url), 'utf8'));
 const send = msg => process.stdout.write(JSON.stringify(msg) + '\n');
 const error = (id, code, message) => send({ jsonrpc: '2.0', id, error: { code, message } });

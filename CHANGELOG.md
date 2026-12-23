@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.2 — 2026-12-24
+
+Follow-up after independent v0.2 review finding A (structured-seed mutation breadth reduced).
+
+- Restore lost mutation branches: array swap + truncate, object value nesting, and seed-derived key pool.
+- Add deterministic regression test covering these branches → 38/38 tests. LOC 457 → 461 nonblank (49.3% of v0.1); still ≤50%.
+- CSV all-string demo seal hash unchanged. Cross-version RNG sequence for structured seeds is not promised; within-version determinism holds.
+
 ## v0.2.1 — 2026-12-24
 
 Safety follow-up after independent v0.2 review found the old $number marker could be spoofed by a real object.

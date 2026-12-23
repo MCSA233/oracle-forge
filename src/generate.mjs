@@ -11,6 +11,7 @@ const TRAP = JSON.parse('{"__proto__":{"polluted":true}}');
 const ANY = [null, true, false, [], {}, [null], [0, 0], TRAP, ...BOUNDARY_NUM, ...BOUNDARY_STR];
 export const typeOf = v => v === null ? 'null' : Array.isArray(v) ? 'array' : JSON.isRawJSON(v) ? 'number' : typeof v;
 const pick = (r, a) => a[Math.floor(r() * a.length)];
+const swap = (v, r) => { const a = v.slice(), i = Math.floor(r() * a.length), j = Math.floor(r() * a.length); [a[i], a[j]] = [a[j], a[i]]; return a; };
 
 function tree(root, leaves, limit = 800) {
   const out = [];
@@ -43,17 +44,19 @@ function genBoundary(seed, rng, leaves) {
   if (!leaves.length || rng() < 0.12) return pick(rng, ANY);
   const leaf = pick(rng, leaves); return setAt(seed, leaf.path, boundaryFor(leaf.value, rng));
 }
-function genMutation(seed, rng) {
+function genMutation(seed, rng, keys) {
   const cs = collectNodes(seed).filter(n => n.value && typeof n.value === 'object');
   if (cs.length && rng() < 0.66) {
     const n = pick(rng, cs), v = n.value; let nv = clone(v);
     if (Array.isArray(v)) {
-      const op = Math.floor(rng() * 5);
-      nv = op === 0 || !v.length ? [] : op === 1 ? v.slice(0, -1) : op === 2 ? [...v, pick(rng, ANY)] : op === 3 ? v.slice().reverse() : [v[v.length - 1], ...v];
+      const op = Math.floor(rng() * 7);
+      nv = op === 0 || !v.length ? [] : op === 1 ? v.slice(0, -1) : op === 2 ? [...v, pick(rng, ANY)] : op === 3 ? v.slice().reverse() : op === 4 ? [v[v.length - 1], ...v] : op === 5 ? v.slice(0, Math.max(1, v.length >> 1)) : swap(v, rng);
     } else {
-      const ks = Object.keys(v), k = ks.length ? pick(rng, ks) : 'x';
-      if (rng() < 0.35) nv[pick(rng, ['x', 'name', 'value', 'extra'])] = pick(rng, ANY);
-      else if (ks.length && rng() < 0.5) delete nv[k]; else nv[k] = pick(rng, ANY);
+      const ks = Object.keys(v), k = ks.length ? pick(rng, ks) : pick(rng, keys);
+      if (rng() < 0.3) nv[pick(rng, keys)] = pick(rng, ANY);
+      else if (ks.length && rng() < 0.34) delete nv[k];
+      else if (ks.length && rng() < 0.5) nv[k] = [nv[k]];
+      else nv[k] = pick(rng, ANY);
     }
     return setAt(seed, n.path, nv);
   }
@@ -79,10 +82,11 @@ export function generateCases(seeds, { count = 200, seed = '1' } = {}) {
     if (seen.has(c)) return; seen.add(c); out.push({ category, input: clone(value) }); categories[category]++;
   };
   for (const s of seeds) add(s, 'seed');
+  const keys = [...new Set(['x', 'name', 'value', 'extra', 'id', '__proto__', 'constructor', ...seeds.flatMap(s => collectLeaves(s, 200)).flatMap(l => l.path.filter(k => typeof k === 'string'))])];
   const target = Math.max(count, seeds.length);
   for (let a = 0; out.length < target && a < target * 200; a++) {
     const base = seeds[Math.floor(rng() * seeds.length)], q = rng();
-    add(q < 0.48 ? genBoundary(base, rng, collectLeaves(base)) : q < 0.84 ? genMutation(base, rng) : genType(base, rng), q < 0.48 ? 'boundary' : q < 0.84 ? 'mutation' : 'type');
+    add(q < 0.48 ? genBoundary(base, rng, collectLeaves(base)) : q < 0.84 ? genMutation(base, rng, keys) : genType(base, rng), q < 0.48 ? 'boundary' : q < 0.84 ? 'mutation' : 'type');
   }
   return { cases: out, categories, requested: count, target, generated: out.length };
 }

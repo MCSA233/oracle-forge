@@ -6,7 +6,7 @@
 
 Oracle Forge turns an existing implementation into a **sealed behavioral exam**: a finite set of generated boundary inputs plus the original's recorded outputs, bound by a SHA-256 seal. Any AI rewrite, migration, upgrade or port can then sit that exam. The first mismatch is shrunk into a minimal counterexample — and the verdict is never an LLM's opinion.
 
-**Status: v0.2.1 (2026-12-24), local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge. v0.2 cut the runtime source in half; v0.2.1 fixes a raw-number spoofing edge found in review.
+**Status: v0.2.2 (2026-12-24), local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge. v0.2 cut the runtime source in half; v0.2.1 fixes a raw-number spoofing edge found in review.
 
 ---
 
@@ -65,7 +65,7 @@ No dependencies. No install step. No network.
 
 ~~~powershell
 # from the repo root
-node --test                      # 37 tests
+node --test                      # 38 tests
 node scripts/demo.mjs            # FAIL -> fix -> PASS (about 17s)
 
 # seal an exam from the ORIGINAL
@@ -168,26 +168,28 @@ We checked these neighbors before building; this is a new combination, not a wra
 
 ## Verification
 
-- **37 tests, 100% pass**: node --test (unit + CLI + MCP + regression tests; plus 1 spoof regression in v0.2.1).
+- **38 tests, 100% pass**: node --test (unit + CLI + MCP + regression tests; includes spoof and mutation-breadth regressions).
 - Independent red-team v0.1 (2026-12-23) found 3 release blockers and 5 other issues; all were fixed with regression tests. See [docs/RED_TEAM.md](docs/RED_TEAM.md).
-  - early-exit candidate + 300 KB stdin: now returns normal FAIL JSON, not an uncaught EPIPE;
-  - JSON 1e400: genuine JSON.rawJSON tokens, never Infinity/null and cannot be spoofed by a real object {"$number":"1e400"} (fixed v0.2.1);
+  - early-exit candidate + 300 KB stdin: normal FAIL JSON, not an uncaught EPIPE;
+  - JSON 1e400: genuine JSON.rawJSON tokens, never Infinity/null and cannot be spoofed by a real object {"$number":"1e400"} (v0.2.1);
   - missing runner: setup error exit 2, never a vacuous exam that a bad command can PASS;
   - timeout overflow, shrink ≤400 runner calls, byte-based seed limit, depth guard.
 - Independent v0.2 review: **PASS — ship, no blocker/high regression.** It recomputed the v0.1 baseline from git archive (936) and verified 456 at v0.2.0. See [docs/RED_TEAM_V0.2.md](docs/RED_TEAM_V0.2.md).
-- Demo: 4/60 mismatches found on the buggy rewrite, shrink 16 → 4 chars; fixed rewrite 60/60 PASS. One command: node scripts/demo.mjs.
+- v0.2.2 restores structured-seed mutation breadth (swap/truncate/nest/seed-derived keys) flagged by that review, plus a regression test.
+- Demo: 4/60 mismatches found on buggy rewrite, shrink 16 → 4 chars; fixed rewrite 60/60 PASS. One command: node scripts/demo.mjs.
 - CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
-- One-command verification chain: **node scripts/verify.mjs** → tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK (also from a clean clone of the tag).
-- LOC gate: **PASS** — nonblank source 936 → 457 (48.8% of v0.1), total lines 1009 → 489. v0.2.0 was 456; v0.2.1 adds one line for the spoof fix. Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
+- One-command verification chain: **node scripts/verify.mjs** → 38 tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK.
+- LOC gate: **PASS** — nonblank source 936 → 461 (49.3% of v0.1), total lines 1009 → 493 (48.9%). Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
 
-## What changed in v0.2 / v0.2.1
+## What changed in v0.2 / v0.2.1 / v0.2.2
 
-CLI commands, exit codes, report shape and MCP API are unchanged. The runtime source was cut to **457 nonblank lines = 48.8% of v0.1** (936 → 457; total lines 1009 → 489). Help text and MCP schemas moved out of JS into docs; tree helpers became shared; duplicate branches collapsed. Full ledger: [docs/LOC.md](docs/LOC.md).
+CLI commands, exit codes, report shape and MCP API are unchanged. Runtime source: **461 nonblank lines = 49.3% of v0.1** (936 → 461; total lines 1009 → 493). Help text and MCP schemas moved out of JS into docs; tree helpers became shared; duplicate branches collapsed. Full ledger: [docs/LOC.md](docs/LOC.md).
 
-- v0.2.0: same-feature half-size rewrite. All 36 tests pass; same demo seal hash and shrink result.
-- v0.2.1: replaced the collision-prone $number marker with true JSON.rawJSON values; adds 1 spoof-regression test (37 total), 457 nonblank.
+- v0.2.0: same-feature half-size rewrite (456 nonblank). All 36 original tests pass; same demo seal hash and shrink result.
+- v0.2.1: replaced collision-prone $number marker with JSON.rawJSON; adds 1 spoof test (37 total).
+- v0.2.2: restores object/array mutation branches lost in v0.2 (swap, truncate, nest, seed-derived keys); adds 1 regression test (38 total); 461 nonblank.
 
-Honest scope: for object/array seeds, v0.2 has fewer structural mutation branches than v0.1 (documented in LOC.md; CSV all-string demo is byte-identical). Internal src/* exports are not a public API promise. 
+Honest scope: structured object/array seeds now again get swap/truncate/nest/seed-derived-key mutations, but the RNG path differs from v0.1 (no byte-identical case sequence); determinism within a version is the contract. Internal src/* exports are not a public API promise. 
 ## Repository map
 
 - src/util.mjs — canonical JSON, diff, raw-number handling, PRNG
@@ -199,12 +201,12 @@ Honest scope: for object/array seeds, v0.2 has fewer structural mutation branche
 - bin/oracle-forge-mcp.mjs — MCP stdio server
 - skills/oracle-forge/SKILL.md — agent workflow
 - examples/01-csv-escape/ — runnable FAIL→fix→PASS fixture
-- tests/ — 37 tests + fixtures
+- tests/ — 38 tests + fixtures
 - docs/ — SPEC, THREAT_MODEL, PLAN, PROGRESS, RED_TEAM (+ V0.2), LOC, demo transcript
 
 ## Roadmap (after v0.2)
 
-- v0.3: HTTP adapter; --repeat stability check; config-based runners without shell quoting; auto-harvest seeds; restore structured-seed mutation breadth; internal export compatibility.
+- v0.3: HTTP adapter; --repeat stability check; config-based runners without shell quoting; auto-harvest seeds; extend structured-seed mutation coverage; internal export compatibility.
 - v0.4: GitHub Action that seals on the base commit and judges candidates; public “sealed exams” for popular rewrites.
 - Later: coverage-guided input generation, stateful adapters, multi-language examples, Windows-friendly binary distribution.
 - Not planned: a model-based judge, hosted data collection, claims of formal equivalence.

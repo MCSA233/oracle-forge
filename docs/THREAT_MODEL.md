@@ -1,4 +1,4 @@
-# Oracle Forge — Threat Model / Limitations (v0.1–v0.2.1)
+# Oracle Forge — Threat Model / Limitations (v0.1–v0.2.2)
 
 ## 信任模型
 
@@ -47,6 +47,6 @@
 v0.2：同功能、同测试、源码非空行 ≤v0.1 50%，无新增功能。
 v0.3+：HTTP API adapters、--repeat 稳定性、自动种子提取、GitHub Action、公开考卷。
 
-## Known v0.2 simplification
+## v0.2.2 note
 
-For object/array seeds, v0.2 has fewer structural mutation branches than v0.1 (lost swap/truncate/nest/path-derived keys). Determinism within a version holds; the CSV demo is byte-identical. This is coverage reduction, not a contract change. See docs/RED_TEAM_V0.2.md, docs/LOC.md.
+v0.2.0/v0.2.1 had fewer structured-seed mutation branches (lost swap/truncate/nest/path-derived keys). v0.2.2 restores them and adds a regression test. Determinism within a version holds; a cross-version identical RNG sequence is not promised. CSV all-string demo is byte-identical. See docs/RED_TEAM_V0.2.md, docs/LOC.md.

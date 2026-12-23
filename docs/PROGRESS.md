@@ -34,6 +34,12 @@
 - Did not restore (A) in this patch; recorded as known simplification and v0.3 item.
 - Independent v0.2 review remains PASS; we re-ran full verify after edits.
 
+
+## Phase 4c — v0.2.2 restore mutation breadth (review finding A) — DONE (tag v0.2.2)
+- Restored array swap/truncate, object nest, seed-derived key pool; 1 deterministic regression test (now 38 tests).
+- LOC 457 → 461 nonblank (49.3% of v0.1), still under 50%; CSV demo seal unchanged.
+- This directly addresses the independent v0.2 review's only non-blocking functionality finding; review C (internal exports) remains a documented non-promise.
+
 ## Phase 5 — demo / launch prep — IN PROGRESS / NEXT
 - README (EN), demo transcript, detection sweep, docs/RED_TEAM, LOC ledger done.
 - Next: visual card / maybe HTML report, second real-world-flavoured demo, real user feedback, GitHub repo setup/npm publish prep (needs user credentials; do not claim published).

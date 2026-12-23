@@ -17,7 +17,7 @@ Independently verified:
 
 | # | Finding | Disposition |
 |---|---|---|
-| A | Generator only byte-identical for all-scalar seeds (CSV demo); structured object/array seeds differ because v0.2 simplified mutation (lost swap/truncate/nest/path-derived keys) | **Disclosed**, not restored in v0.2.1. Added honest scope in LOC.md; v0.3 roadmap: restore breadth. Not a contract violation: SPEC determinism is per-version. |
+| A | Generator only byte-identical for all-scalar seeds (CSV demo); structured object/array seeds differ because v0.2 simplified mutation (lost swap/truncate/nest/path-derived keys) | **Fixed in v0.2.2**: restored array swap/truncate, object nest, seed-derived key pool; deterministic regression test added (38 tests). LOC 461 (49.3%) still ≤50%; CSV seal unchanged. Cross-version RNG sequence not promised. |
 | B | Old $number tag could be spoofed by a real object {"$number":"1e400"} → false match; stringifyJson mis-sent such a seed as raw number (pre-existing in v0.1) | **Fixed in v0.2.1**: use true JSON.rawJSON tokens from JSON.parse source access. No marker objects; a user object cannot collide. Added spoof regression; 37 tests. |
 | C | Some internal src exports/options removed; cmd-error regex localization; huge --cases could spin | Internal API is not promised; README wording narrowed to CLI/MCP API. Others are v0.3 notes, unchanged from v0.1. |
 
@@ -25,4 +25,8 @@ Independently verified:
 
 - Replacement: parseJson now returns JSON.rawJSON(source); canonical/firstDiff/depth/clone all understand rawJSON; stringifyJson is plain JSON.stringify; 1 extra test. LOC 456→457 (still 48.8%).
 - Verified: 37/37 tests, LOC gate PASS, demo identical, clean-clone verify passed before the bump; re-run after bump.
-- Remaining accepted: A and C. Not blockers.
+- Remaining accepted: C only (internal exports/localization). A fixed in v0.2.2.
+
+## v0.2.2 follow-up
+
+Restored the lost structured-seed mutation branches (array swap/truncate, object nest, seed-derived key pool), added a deterministic regression test, 38/38 tests, LOC 461 nonblank (49.3%). CSV demo seal hash unchanged. Review finding A closed; finding C remains a documented boundary.

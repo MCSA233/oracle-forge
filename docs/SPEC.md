@@ -1,6 +1,6 @@
-# Oracle Forge v0.1–v0.2 — Behavioral Contract
+# Oracle Forge v0.1–v0.2.2 — Behavioral Contract
 
-状态：v0.2.1（2026-12-24）。v0.2 是同功能重构（源码非空行 936→457）；v0.2.1 修正大数标签歧义。CLI/MCP 行为契约不变；37 个测试全过。
+状态：v0.2.2（2026-12-24）。v0.2 是同功能重构（源码非空行 936→461，49.3%）；v0.2.1 修正大数标签歧义；v0.2.2 恢复结构化 seed 变异分支。CLI/MCP 行为契约不变；38 个测试全过。
 
 ## 1. 定位
 
@@ -107,7 +107,7 @@
 见 THREAT_MODEL.md。v0.1 不沙箱 runner；文档警示。不提供远程上传。exam 包含输入输出，敏感数据勿提交。
 Node 要求：>=24（JSON.rawJSON 与 JSON.parse source access）。
 
-## 10. 验收测试（当前 37 个，node --test 全绿）
+## 10. 验收测试（当前 38 个，node --test 全绿）
 
 见 tests；红队回归：
 - F1 300KB seed + 早退候选 → FAIL JSON、不崩（EPIPE）。
@@ -118,3 +118,4 @@ Node 要求：>=24（JSON.rawJSON 与 JSON.parse source access）。
 - F6 1 MiB 按 UTF-8 字节；F7 深 JSON 友好报错。
 - 篡改/错 seal → exit 2；EOF；MCP roundtrip。
 - 大数 rawJSON 防伪：普通对象 {"$number":"1e400"} 不可与 1e400 判等。
+- v0.2.2：结构化 seed 的 swap/truncate/nest/seed-derived keys 变异与回归测试。
