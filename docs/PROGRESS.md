@@ -43,7 +43,8 @@
 ## Phase 5 — demo / launch prep — IN PROGRESS
 - README (EN), demo transcript, detection sweep, docs/RED_TEAM, LOC ledger done.
 - 2026-12-24: added docs/hero.svg, docs/demo-report.html (from real judge JSON), docs/LAUNCH.md, CONTRIBUTING.md, SECURITY.md, .github issue/PR templates; npm pack dry-run includes required files.
-- Next: second real-world-flavoured demo, real user feedback, GitHub repo/npm publish (needs user credentials; do not claim published).
+- Added second demo (examples/02-config-normalize): structured config object; missing active default bug; 7/60 divergences; shrink 56 → 2 chars to {}; fixed PASS 60/60. Config detection sweep 200/200 (median first mismatch 58 chars). Included in verify + README.
+- Next: real user feedback, GitHub repo/npm publish (needs user credentials; do not claim published).
 
 ## Phase 6 — public launch — pending credentials
 - GitHub repo/npm not yet published. No real users/stars yet; do not claim otherwise.

@@ -1,0 +1,1311 @@
+{
+  "format": "oracle-forge/exam/v1",
+  "name": "config normalizer rewrite",
+  "createdAt": "2026-12-23T16:29:02.343Z",
+  "oldCommand": "node examples/02-config-normalize/old.mjs",
+  "generator": {
+    "seed": "19",
+    "requested": 60,
+    "target": 60,
+    "seedCount": 4,
+    "categories": {
+      "seed": 4,
+      "boundary": 25,
+      "mutation": 23,
+      "type": 8
+    }
+  },
+  "cases": [
+    {
+      "id": "c0001",
+      "category": "seed",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0002",
+      "category": "seed",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0003",
+      "category": "seed",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "billing"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0004",
+      "category": "seed",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": true,
+        "limit": 100
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "c0005",
+      "category": "mutation",
+      "input": {
+        "name": "ark mode",
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "ark mode",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0006",
+      "category": "mutation",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": true,
+        "limit": 99
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": true,
+          "limit": 99
+        }
+      }
+    },
+    {
+      "id": "c0007",
+      "category": "boundary",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "😀"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance",
+            "😀"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0008",
+      "category": "boundary",
+      "input": {
+        "name": "null",
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "null",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0009",
+      "category": "mutation",
+      "input": {
+        "name": "eta",
+        "tags": [],
+        "active": true,
+        "limit": 100
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "eta",
+          "tags": [],
+          "active": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "c0010",
+      "category": "type",
+      "input": "",
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0011",
+      "category": "mutation",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0012",
+      "category": "mutation",
+      "input": {
+        "name": "Bil",
+        "tags": [
+          "billing",
+          "finance",
+          "billing"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Bil",
+          "tags": [
+            "billing",
+            "finance"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0013",
+      "category": "boundary",
+      "input": "﻿",
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0014",
+      "category": "mutation",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "ui",
+          "ui"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0015",
+      "category": "type",
+      "input": [
+        null
+      ],
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0016",
+      "category": "mutation",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "billing"
+        ],
+        "active": false,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance"
+          ],
+          "active": false,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0017",
+      "category": "type",
+      "input": false,
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0018",
+      "category": "boundary",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "1e3",
+          "billing"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "1e3"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0019",
+      "category": "boundary",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "undefined"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance",
+            "undefined"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0020",
+      "category": "type",
+      "input": [],
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0021",
+      "category": "type",
+      "input": null,
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0022",
+      "category": "boundary",
+      "input": {
+        "name": "toString",
+        "tags": [],
+        "active": true,
+        "limit": 100
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "toString",
+          "tags": [],
+          "active": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "c0023",
+      "category": "type",
+      "input": {
+        "__proto__": {
+          "polluted": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "",
+          "tags": [],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0024",
+      "category": "boundary",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "ui"
+        ],
+        "active": "null",
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "ui"
+          ],
+          "active": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0025",
+      "category": "mutation",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "billing"
+        ],
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0026",
+      "category": "type",
+      "input": true,
+      "expected": {
+        "ok": false,
+        "code": "exit:1"
+      }
+    },
+    {
+      "id": "c0027",
+      "category": "mutation",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "active": true,
+        "limit": [
+          20
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0028",
+      "category": "boundary",
+      "input": {
+        "name": "&amp;",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "&amp;",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0029",
+      "category": "boundary",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "search",
+          "Infinity"
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "search",
+            "Infinity"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0030",
+      "category": "mutation",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "beta",
+          "search",
+          "beta"
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "beta",
+            "search"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0031",
+      "category": "boundary",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": true,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0032",
+      "category": "mutation",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "ui0"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "ui0"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0033",
+      "category": "mutation",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "finance",
+          "billing",
+          "billing"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "finance",
+            "billing"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0034",
+      "category": "boundary",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "active": "toString",
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0035",
+      "category": "boundary",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "search",
+          " null "
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "search",
+            " null "
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0036",
+      "category": "boundary",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": false,
+        "limit": 100
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": false,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "c0037",
+      "category": "mutation",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          [
+            "billing",
+            "finance",
+            "billing"
+          ]
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0038",
+      "category": "type",
+      "input": {},
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "",
+          "tags": [],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0039",
+      "category": "boundary",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "beta"
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0040",
+      "category": "mutation",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "billing"
+        ],
+        "active": 2147483647,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0041",
+      "category": "mutation",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": true
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0042",
+      "category": "boundary",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": 1
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "id": "c0043",
+      "category": "boundary",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": true,
+        "limit": 9007199254740991
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0044",
+      "category": "boundary",
+      "input": {
+        "name": "\"quoted\"",
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "\"quoted\"",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0045",
+      "category": "boundary",
+      "input": {
+        "name": "__proto__",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "__proto__",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0046",
+      "category": "boundary",
+      "input": {
+        "name": "Infinity",
+        "tags": [],
+        "active": true,
+        "limit": 100
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Infinity",
+          "tags": [],
+          "active": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "c0047",
+      "category": "boundary",
+      "input": {
+        "name": "Search v2",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "active": false,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": false,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0048",
+      "category": "boundary",
+      "input": {
+        "name": 9007199254740991,
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0049",
+      "category": "mutation",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": "say \"hi\""
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0050",
+      "category": "mutation",
+      "input": {
+        "name": "Search v2",
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Search v2",
+          "tags": [],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0051",
+      "category": "boundary",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "%20"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "%20"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0052",
+      "category": "mutation",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "bil"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance",
+            "bil"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0053",
+      "category": "boundary",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "+1"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "+1"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0054",
+      "category": "mutation",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "i"
+        ],
+        "active": false,
+        "limit": 10
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "i"
+          ],
+          "active": false,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "c0055",
+      "category": "boundary",
+      "input": {
+        "name": "Dark mode",
+        "tags": [
+          "ui"
+        ],
+        "active": false,
+        "limit": 0
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Dark mode",
+          "tags": [
+            "ui"
+          ],
+          "active": false,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0056",
+      "category": "boundary",
+      "input": {
+        "name": "Billing",
+        "tags": [
+          "billing",
+          "finance",
+          "'"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Billing",
+          "tags": [
+            "billing",
+            "finance",
+            "'"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0057",
+      "category": "mutation",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": [
+          true
+        ],
+        "limit": 100
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "c0058",
+      "category": "mutation",
+      "input": {
+        "name": "Beta",
+        "tags": [],
+        "active": true,
+        "limit": 101
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Beta",
+          "tags": [],
+          "active": true,
+          "limit": 20
+        }
+      }
+    },
+    {
+      "id": "c0059",
+      "category": "mutation",
+      "input": {
+        "name": "A, B, \"C\"",
+        "tags": [
+          "billing",
+          "finance",
+          "billing"
+        ],
+        "active": true,
+        "limit": 50
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "A, B, \"C\"",
+          "tags": [
+            "billing",
+            "finance"
+          ],
+          "active": true,
+          "limit": 50
+        }
+      }
+    },
+    {
+      "id": "c0060",
+      "category": "mutation",
+      "input": {
+        "name": "Infinity",
+        "tags": [
+          "search",
+          "beta"
+        ],
+        "active": true,
+        "limit": 20
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "name": "Infinity",
+          "tags": [
+            "search",
+            "beta"
+          ],
+          "active": true,
+          "limit": 20
+        }
+      }
+    }
+  ],
+  "seal": "sha256:c7c7d134a93cd3fa6f680e173dc32a592d3e828eb4d6ea5a1edebd7cf303ddba"
+}

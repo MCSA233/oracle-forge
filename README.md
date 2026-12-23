@@ -61,6 +61,25 @@ Oracle Forge · PASS_ON_SEALED_EXAM
 
 The full captured transcript is in [docs/demo-output.txt](docs/demo-output.txt). Run it yourself with node scripts/demo.mjs.
 
+## Second demo: structured seeds catch a missing default
+
+A config-normalizer rewrite changed the original rule "active defaults to true unless explicitly false" into Boolean(input.active). All four normal seeds have an explicit boolean and pass. A structured-seed mutation drops that field; the original returns active true, the rewrite returns false:
+
+~~~text
+Oracle Forge · FAIL
+  7 of 60 sealed cases diverged
+  first mismatch  c0011 [mutation]  (minimized)
+  input     {}
+  expected  {"ok":true,"value":{"active":true,"limit":20,"name":"","tags":[]}}
+  actual    {"ok":true,"value":{"active":false,"limit":20,"name":"","tags":[]}}
+  diff      $.active
+  shrink    56 → 2 chars  (1 probes, 5 runner calls)
+~~~
+
+The whole 56-character object is shrunk to {} — a single missing optional field is enough to expose the wrong default. After the fix the same exam returns PASS_ON_SEALED_EXAM (60/60). This demo exercises the object/array mutation breadth restored in v0.2.2.
+
+Full transcript: [docs/demo2-output.txt](docs/demo2-output.txt). Run: node scripts/demo2.mjs.
+
 ## Quick start (Node >= 24)
 
 No dependencies. No install step. No network.
@@ -68,7 +87,8 @@ No dependencies. No install step. No network.
 ~~~powershell
 # from the repo root
 node --test                      # 38 tests
-node scripts/demo.mjs            # FAIL -> fix -> PASS (about 17s)
+node scripts/demo.mjs            # demo 1: CSV quote bug, FAIL -> fix -> PASS (about 17s)
+node scripts/demo2.mjs           # demo 2: structured default bug, FAIL -> fix -> PASS
 
 # seal an exam from the ORIGINAL
 node bin/oracle-forge.mjs seal --old "node examples/01-csv-escape/old.mjs" ^
@@ -181,6 +201,8 @@ We checked these neighbors before building; this is a new combination, not a wra
 - Demo: 4/60 mismatches found on buggy rewrite, shrink 16 → 4 chars; fixed rewrite 60/60 PASS. One command: node scripts/demo.mjs.
 - Shareable real-run report: [docs/demo-report.html](docs/demo-report.html) · [PNG preview](docs/demo-report.png) (generated from captured judge JSON; open in a browser).
 - CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
+- Second demo (structured config object): 7/60 divergences found, 56 → 2 char shrink; fixed candidate PASS 60/60. Transcript: [docs/demo2-output.txt](docs/demo2-output.txt).
+- Config fixture detection sweep: across 200 generator seeds (60 cases each), 200/200 had at least one divergence; median first mismatch 58 chars. Bounded micro-benchmark only — [docs/detection-eval-config.txt](docs/detection-eval-config.txt).
 - One-command verification chain: **node scripts/verify.mjs** → 38 tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK.
 - LOC gate: **PASS** — nonblank source 936 → 461 (49.3% of v0.1), total lines 1009 → 493 (48.9%). Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
 
@@ -203,7 +225,8 @@ Honest scope: structured object/array seeds now again get swap/truncate/nest/see
 - bin/oracle-forge.mjs — CLI
 - bin/oracle-forge-mcp.mjs — MCP stdio server
 - skills/oracle-forge/SKILL.md — agent workflow
-- examples/01-csv-escape/ — runnable FAIL→fix→PASS fixture
+- examples/01-csv-escape/ — string-input CSV quote bug fixture
+- examples/02-config-normalize/ — structured object/default bug fixture (v0.2.2 mutation breadth)
 - tests/ — 38 tests + fixtures
 - docs/ — SPEC, THREAT_MODEL, PLAN, PROGRESS, RED_TEAM (+ V0.2), LOC, demo transcript
 
