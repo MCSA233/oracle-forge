@@ -1,5 +1,7 @@
 # Changelog
 
+Public release: [v0.2.2](https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2) — 2026-12-24.
+
 ## v0.2.2 — 2026-12-24
 
 Follow-up after independent v0.2 review finding A (structured-seed mutation breadth reduced).

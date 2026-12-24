@@ -49,5 +49,6 @@
 ## Phase 6 — public launch — GitHub DONE 2026-12-24
 - Public GitHub repo: https://github.com/MCSA233/oracle-forge . main + tags pushed.
 - GitHub Actions first public run [51499622928](https://github.com/MCSA233/oracle-forge/actions/runs/51499622928): **success** on ubuntu-latest and windows-latest (Node 24; then: node --test, LOC gate, demo).
-- CI workflow now calls node scripts/verify.mjs (full chain: tests, LOC gate, both detection sweeps, visuals, both demos); see the latest run on the Actions tab.
+- CI workflow now calls node scripts/verify.mjs (full chain: tests, LOC gate, both detection sweeps, visuals, both demos). Full-chain run [51499850697](https://github.com/MCSA233/oracle-forge/actions/runs/51499850697): **success on both ubuntu-latest and windows-latest** (Node 24).
+- Release v0.2.2 published: https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2 . Tag target de47e13; asset OracleForge_v0.2.2_20261224.zip (297,088 bytes).
 - npm not published (name availability not confirmed; package remains private). No real users/stars yet; do not claim otherwise.
