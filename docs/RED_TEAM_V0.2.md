@@ -1,6 +1,6 @@
 # Independent v0.2 Review — PASS (2026-12-24)
 
-Reviewer: independent red-team agent, after v0.2.0 tag. Full report: 新项目/研究/red-team-v0.2.md (local).
+Reviewer: independent red-team agent, after v0.2.0 tag. Full report: 研究/工具与实验/red-team-v0.2.md (local).
 
 ## Verdict
 

@@ -3,7 +3,7 @@
 主计划见 [PLAN.md](PLAN.md). 这里记录 Gate 结果与阶段回顾（只写已经发生的事实）。
 
 ## Phase 0 — 研究 / 方向 — DONE 2026-12-23
-- 产出：新项目/研究/rea解剖与空白.md、痛点与查重.md、方向决策.md。
+- 产出：研究/工具与实验/rea解剖与空白.md、痛点与查重.md、方向决策.md。
 - Evidence: REA 508,621★ at 23:26; agent receipts/patch ablation/parity landscape checked; D1 chosen after checking 6 patch tools and nearest parity tools (zerodiff 0★, port-anything, moonsmith, Parity).
 - Gate: PASS.
 

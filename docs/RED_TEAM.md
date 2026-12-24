@@ -2,7 +2,7 @@
 
 A separate red-team agent (no access to this conversation's reasoning; given spec + repo) read docs/src/tests and tried to break the release candidate. It returned **BLOCK** with 3 release blockers and 5 secondary findings. All were reproduced, fixed, and now have regression tests.
 
-Full audit: 新项目/研究/red-team-v0.1.md (local research, not part of the repo). Release decision after fixes: **ship candidate**.
+Full audit: 研究/工具与实验/red-team-v0.1.md (local research, not part of the repo). Release decision after fixes: **ship candidate**.
 
 | ID | Sev | Finding | Resolution | Regression |
 |---|---|---|---|---|
