@@ -7,5 +7,5 @@ const required = ['docs/hero.svg', 'docs/demo-report.png', 'docs/index.html', 'R
 for (const f of required) if (!existsSync(f)) { console.error('missing required asset', f); process.exit(1); }
 const landing = readFileSync('docs/index.html', 'utf8');
 if (!landing.includes('AI 改完代码') || !landing.includes('copy') || !landing.includes('demo-report.html')) { console.error('landing page missing core content'); process.exit(1); }
-for (const need of ['id="mini-exam"', 'examReveal', 'sha256:2256e5ad', '5 seeds + 30 boundary + 18 mutation + 7 type']) if (!landing.includes(need)) { console.error('landing page missing mini-exam content:', need); process.exit(1); }
+for (const need of ['id="mini-exam"', 'examReveal', 'sha256:2256e5ad', '5 seeds + 30 boundary + 18 mutation + 7 type', 'trust-steps']) if (!landing.includes(need)) { console.error('landing page missing mini-exam content:', need); process.exit(1); }
 console.log('VISUAL_OK', h.length, landing.length);

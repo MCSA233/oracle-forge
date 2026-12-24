@@ -64,8 +64,9 @@ pre { white-space:pre-wrap; word-break:break-word; background:#081a31; border:1p
 .quote { border-left:3px solid var(--amber); background:rgba(251,191,36,.08); padding:14px 18px; border-radius:0 10px 10px 0; color:#ecd7a3; font-size:14px; line-height:1.65; }
 ul.clean { margin:8px 0 0; padding-left:21px; color:#b9c9dd; line-height:1.8; }
 footer { margin-top:50px; border-top:1px solid var(--line); padding:24px 0 40px; color:#7790ad; font-size:13px; display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; }
-@media (max-width:850px) { .hero, .two, .three { grid-template-columns:1fr; } .steps { grid-template-columns:1fr 1fr; } h1 { font-size:46px; } }
-@media (max-width:520px) { .steps { grid-template-columns:1fr; } .stat { grid-template-columns:1fr; } }
+.trust-steps { grid-template-columns:repeat(5,1fr); }
+@media (max-width:850px) { .hero, .two, .three { grid-template-columns:1fr; } .steps { grid-template-columns:1fr 1fr; } .trust-steps { grid-template-columns:1fr 1fr; } h1 { font-size:46px; } }
+@media (max-width:520px) { .steps { grid-template-columns:1fr; } .trust-steps { grid-template-columns:1fr; } .stat { grid-template-columns:1fr; } }
 
 /* ===== 30-second mini exam (2026-12-25) ===== */
 .mini-exam { padding-top:46px; }
@@ -274,7 +275,7 @@ footer { margin-top:50px; border-top:1px solid var(--line); padding:24px 0 40px;
 <section>
   <h2 class="sec">为什么可以信它？</h2>
   <div class="panel">
-    <div class="steps" style="grid-template-columns:repeat(5,1fr)">
+    <div class="steps trust-steps">
       <div class="step"><div class="n">测试</div><b>38 / 38</b><p>单测 + CLI + MCP + 回归</p></div>
       <div class="step"><div class="n">代码</div><b>936 → 461 行</b><p>核心源码比 v0.1 少 50.7%</p></div>
       <div class="step"><div class="n">检测</div><b>200/200 × 2</b><p>两个 fixture 的 200 seeds 都找到分叉（合成小样本）</p></div>

@@ -7,6 +7,7 @@ Public releases: [v0.3.0](https://github.com/MCSA233/oracle-forge/releases/tag/v
 Docs/landing only; runtime and tests unchanged.
 
 - Add a no-install **30-second mini exam** to docs/index.html: the five hand-written seeds pass both versions; a user-typed `"` reveals the 4-character vs 3-character output difference. It uses the same `csvField` logic as examples/01-csv-escape old.mjs / new.mjs.
+- Fix a pre-existing narrow-screen bug: the five trust metrics used an inline 5-column grid and overflowed at 320px; they now use a responsive `.trust-steps` grid (5 → 2 → 1 columns).
 - Reveal cites the real run in `judge-fail.json`: 4/60 mismatches, minimal counterexample `"`, 16 → 4 chars, seal `sha256:2256e5ad…f7302`; links to demo-report.html. Includes mobile layout and static checks in `scripts/check-visual.mjs`.
 
 ## v0.3.0 — 2026-12-24
