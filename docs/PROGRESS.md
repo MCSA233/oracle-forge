@@ -47,5 +47,7 @@
 - Next: real user feedback, GitHub repo/npm publish (needs user credentials; do not claim published).
 
 ## Phase 6 — public launch — GitHub DONE 2026-12-24
-- Public GitHub repo: https://github.com/MCSA233/oracle-forge . main + tags pushed. GitHub Actions CI and release status recorded below after launch.
+- Public GitHub repo: https://github.com/MCSA233/oracle-forge . main + tags pushed.
+- GitHub Actions first public run [51499622928](https://github.com/MCSA233/oracle-forge/actions/runs/51499622928): **success** on ubuntu-latest and windows-latest (Node 24; then: node --test, LOC gate, demo).
+- CI workflow now calls node scripts/verify.mjs (full chain: tests, LOC gate, both detection sweeps, visuals, both demos); see the latest run on the Actions tab.
 - npm not published (name availability not confirmed; package remains private). No real users/stars yet; do not claim otherwise.

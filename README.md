@@ -205,7 +205,7 @@ We checked these neighbors before building; this is a new combination, not a wra
 - CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
 - Second demo (structured config object): 7/60 divergences found, 56 → 2 char shrink; fixed candidate PASS 60/60. Transcript: [docs/demo2-output.txt](docs/demo2-output.txt).
 - Config fixture detection sweep: across 200 generator seeds (60 cases each), 200/200 had at least one divergence; median first mismatch 58 chars. Bounded micro-benchmark only — [docs/detection-eval-config.txt](docs/detection-eval-config.txt).
-- One-command verification chain: **node scripts/verify.mjs** → 38 tests, LOC gate, 200-seed sweep, FAIL→PASS demo. Latest: VERIFY OK.
+- One-command verification chain: **node scripts/verify.mjs** → 38 tests, LOC gate, 2 detection sweeps, visual checks, 2 demos. Passes locally and on GitHub Actions (ubuntu-latest + windows-latest, Node 24).
 - LOC gate: **PASS** — nonblank source 936 → 461 (49.3% of v0.1), total lines 1009 → 493 (48.9%). Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
 
 ## What changed in v0.2 / v0.2.1 / v0.2.2
