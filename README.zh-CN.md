@@ -99,7 +99,8 @@ node scripts/demo2.mjs   # config default bug: FAIL -> fix -> PASS
 
 ## 参与
 
-- 觉得有用：点个 Star、把具体场景发到 Issues，或者把本页发给正在用 AI 改代码的朋友。
+- 觉得有用：点个 Star、把具体场景发到 [Discussions](https://github.com/MCSA233/oracle-forge/discussions/1) 或 Issues，或者把本页发给正在用 AI 改代码的朋友。
+- 英文长文：[Your AI rewrite passed your tests. Does it pass the original's exam?](https://dev.to/mcsa233/your-ai-rewrite-passed-your-tests-does-it-pass-the-originals-exam-6o3)
 - 想贡献：看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - 安全/误报：看 [SECURITY.md](SECURITY.md) 和 [THREAT_MODEL.md](docs/THREAT_MODEL.md)。
 

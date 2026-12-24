@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://MCSA233.github.io/oracle-forge/sitemap.xml

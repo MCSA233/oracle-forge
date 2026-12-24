@@ -63,3 +63,9 @@
 - Release v0.3.0: https://github.com/MCSA233/oracle-forge/releases/tag/v0.3.0 — asset OracleForge_v0.3.0_20261224.zip (318,977 bytes).
 - Repo About/homepage/topics updated (homepage→Pages; added ai-coding, regression-testing, software-testing, oracle-based-testing, beginner-friendly).
 - Naming note: GitHub display name is A2ZH, but login/URL stays MCSA233 because the A2ZH login is owned by a different account. All links remain MCSA233 to avoid 404; user needs to choose an available login or keep the display name. No blind rename.
+
+## Phase 8 — promotion & feedback (2026-12-24)
+- Created GitHub Discussion #1: https://github.com/MCSA233/oracle-forge/discussions/1 (feedback wanted; asks where the explainer fails, prior art, blockers).
+- Published DEV Community article through OAuth-created account mcsa233: https://dev.to/mcsa233/your-ai-rewrite-passed-your-tests-does-it-pass-the-originals-exam-6o3
+- Added sitemap.xml, robots.txt, canonical + SoftwareApplication JSON-LD to landing; linked launch article + feedback thread in README/README.zh-CN/landing.
+- Baseline before promotion: GitHub traffic views 0 / clones 0 / stars 0. Hacker News and Reddit unreachable from this network; direct posting attempt failed. No fake views/stars.

@@ -255,6 +255,8 @@ Honest scope: structured object/array seeds now again get swap/truncate/nest/see
 - [SECURITY.md](SECURITY.md) — private reports; threat model
 - [docs/LAUNCH.md](docs/LAUNCH.md) — launch kit and public launch record
 - [docs/demo-report.html](docs/demo-report.html) — shareable real-run report
+- [Launch story on DEV](https://dev.to/mcsa233/your-ai-rewrite-passed-your-tests-does-it-pass-the-originals-exam-6o3) — the bug five hand-written seeds missed
+- [Feedback & suggestions](https://github.com/MCSA233/oracle-forge/discussions/1) — tell me where the explainer fails; English or Chinese welcome
 - If this saves you from one silent rewrite bug, star the repo or share the real-run report so others can find it.
 
 ## License

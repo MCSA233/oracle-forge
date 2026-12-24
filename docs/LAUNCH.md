@@ -60,3 +60,10 @@ v0.1.0 — red-team-hardened initial release.
 - Do not fabricate stars, users, benchmarks, or proven equivalent claims.
 - Do not publish with a collision-prone name; verify first.
 - Do not change the v0.3.0 tag after announcement; cut a new patch if needed.
+
+## Promotion & feedback log (2026-12-24)
+
+- GitHub Discussion #1 (feedback wanted): https://github.com/MCSA233/oracle-forge/discussions/1
+- DEV Community article: https://dev.to/mcsa233/your-ai-rewrite-passed-your-tests-does-it-pass-the-originals-exam-6o3
+- Baseline before promotion: GitHub traffic 0 views / 0 clones; 0 stars.
+- Hacker News/Reddit not reachable from this network; dev.to OAuth account created via GitHub (`mcsa233`).
