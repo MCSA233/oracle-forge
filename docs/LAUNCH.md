@@ -1,20 +1,21 @@
-# Launch Kit — Oracle Forge (v0.2.2)
+# Launch Kit — Oracle Forge (v0.3.0)
 
-状态（2026-12-24）：**已公开到 GitHub** — https://github.com/MCSA233/oracle-forge （main + tags 已推送）。Release v0.2.2: https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2 （附 zip）。npm 仍未发（名称可用性未确认，包保持 private）。下面保留发布清单作为记录。
+状态（2026-12-24）：**已公开** — GitHub https://github.com/MCSA233/oracle-forge · Pages https://MCSA233.github.io/oracle-forge/ · Release v0.3.0 https://github.com/MCSA233/oracle-forge/releases/tag/v0.3.0 （附 zip）。npm 仍未发（名称可用性未确认，包保持 private）。下面保留发布清单作为记录。
 
 ## Repository metadata (suggested)
 
 - **Name**: oracle-forge
-- **About**: Seal the original's behavior before any rewrite — sealed behavioral exams, deterministic judging, and minimal counterexamples for AI rewrites.
-- **Topics**: oracle, differential-testing, testing, verification, ai-agents, agent-tools, mcp, code-migration, refactoring, nodejs, developer-tools
+- **About**: Give AI rewrites an exam from the original: sealed behavioral tests, minimal counterexamples, no LLM judge. CLI + MCP + Skill; plain-Chinese guide.
+- **Topics**: oracle, differential-testing, testing, verification, ai-agents, agent-tools, mcp, code-migration, refactoring, nodejs, developer-tools, ai-coding, regression-testing, software-testing, oracle-based-testing, beginner-friendly
 - **License**: MIT
-- **Site**: none (do not set a fake homepage)
-- **Release**: v0.2.2 (tag exists locally)
-- **Assets**: OracleForge_v0.2.2_20261224.zip
-- **Naming note**: Oracle Forge is a working name; npm availability not confirmed (npm queries timed out). Search npm/GitHub before publishing; rename if occupied.
+- **Site**: https://MCSA233.github.io/oracle-forge/
+- **Release**: v0.3.0 (tag pushed; latest release)
+- **Assets**: OracleForge_v0.3.0_20261224.zip (318,977 bytes)
+- **Naming note**: Oracle Forge is the live name. npm not confirmed. GitHub display name is A2ZH, but login/URL is MCSA233; the A2ZH login is owned by another account, so links stay MCSA233 until user chooses an available login.
 
 ## Release notes (copy from CHANGELOG.md)
 
+v0.3.0 — accessible onboarding: Chinese README, live explainer, AI prompts, one-click demo, link gate. Core runtime unchanged (38 tests, 461 nonblank).
 v0.2.2 — restored structured-seed mutation breadth (38 tests, 461 nonblank, 49.3% of v0.1).
 v0.2.1 — JSON.rawJSON replaces the collision-prone number tag.
 v0.2.0 — same-feature half-size rewrite.
@@ -57,4 +58,4 @@ v0.1.0 — red-team-hardened initial release.
 
 - Do not fabricate stars, users, benchmarks, or proven equivalent claims.
 - Do not publish with a collision-prone name; verify first.
-- Do not change the v0.2.2 tag after announcement; cut a new patch if needed.
+- Do not change the v0.3.0 tag after announcement; cut a new patch if needed.

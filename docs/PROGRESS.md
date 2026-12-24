@@ -53,7 +53,13 @@
 - Release v0.2.2 published: https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2 . Tag target de47e13; asset OracleForge_v0.2.2_20261224.zip (297,088 bytes).
 - npm not published (name availability not confirmed; package remains private). No real users/stars yet; do not claim otherwise.
 
-## Phase 7 — v0.3.0 accessible onboarding (2026-12-24) — IN PROGRESS
-- Added README.zh-CN.md (plain Chinese), docs/index.html (GitHub Pages explainer), docs/USE_WITH_AI.md (copy-paste AI prompts), 一键体验.bat, AGENTS.md, llms.txt.
-- Added scripts/check-links.mjs (48 local links) and extended visual checks; README top/roadmap/naming/community updated; package metadata version 0.3.0.
-- Core runtime unchanged at 461 nonblank / 38 tests. Expected: full verify, CI, v0.3.0 release, Pages live.
+## Phase 7 — v0.3.0 accessible onboarding (2026-12-24) — DONE
+
+- Added README.zh-CN.md (plain Chinese), docs/index.html (GitHub Pages explainer incl. report screenshot + copy-prompt button), docs/USE_WITH_AI.md (copy-paste Chinese/English AI prompts), 一键体验.bat, AGENTS.md, llms.txt, Skill plain-language mode.
+- Added scripts/check-links.mjs (51 local links, 0 broken) + extended visual checks; README top/roadmap/naming/community; docs CLI_HELP/SPEC/LOC/THREAT/CHANGELOG updated; package metadata now version 0.3.0.
+- Full verify PASS: 38 tests, LOC 936→461 (49.3%), link check, 2×200/200 sweeps, visuals, both demos. Transcript: docs/verify-v0.3.0.txt. Core runtime unchanged.
+- GitHub Actions: main run [51503464666](https://github.com/MCSA233/oracle-forge/actions/runs/51503464666) success; tag run [51503464815](https://github.com/MCSA233/oracle-forge/actions/runs/51503464815) success — ubuntu-latest + windows-latest, Node 24.
+- GitHub Pages enabled from main/docs: https://MCSA233.github.io/oracle-forge/ (built, HTTP 200; copy button and layout tested in headless Chromium).
+- Release v0.3.0: https://github.com/MCSA233/oracle-forge/releases/tag/v0.3.0 — asset OracleForge_v0.3.0_20261224.zip (318,977 bytes).
+- Repo About/homepage/topics updated (homepage→Pages; added ai-coding, regression-testing, software-testing, oracle-based-testing, beginner-friendly).
+- Naming note: GitHub display name is A2ZH, but login/URL stays MCSA233 because the A2ZH login is owned by a different account. All links remain MCSA233 to avoid 404; user needs to choose an available login or keep the display name. No blind rename.
