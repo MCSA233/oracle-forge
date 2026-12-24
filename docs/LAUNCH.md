@@ -1,6 +1,6 @@
 # Launch Kit — Oracle Forge (v0.2.2)
 
-状态（2026-12-24）：代码、验证、文档、发布包全部就绪；**尚未发 GitHub/npm**，因为这台机器没有用户的 GitHub 登录凭据（无 gh CLI、SSH key、token）。发布前请核对下面清单。
+状态（2026-12-24）：**已公开到 GitHub** — https://github.com/MCSA233/oracle-forge （main + tags 已推送）。npm 仍未发（名称可用性未确认，包保持 private）。下面保留发布清单作为记录。
 
 ## Repository metadata (suggested)
 

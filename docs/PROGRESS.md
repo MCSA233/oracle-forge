@@ -46,5 +46,6 @@
 - Added second demo (examples/02-config-normalize): structured config object; missing active default bug; 7/60 divergences; shrink 56 → 2 chars to {}; fixed PASS 60/60. Config detection sweep 200/200 (median first mismatch 58 chars). Included in verify + README.
 - Next: real user feedback, GitHub repo/npm publish (needs user credentials; do not claim published).
 
-## Phase 6 — public launch — pending credentials
-- GitHub repo/npm not yet published. No real users/stars yet; do not claim otherwise.
+## Phase 6 — public launch — GitHub DONE 2026-12-24
+- Public GitHub repo: https://github.com/MCSA233/oracle-forge . main + tags pushed. GitHub Actions CI and release status recorded below after launch.
+- npm not published (name availability not confirmed; package remains private). No real users/stars yet; do not claim otherwise.

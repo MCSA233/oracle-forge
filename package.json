@@ -26,5 +26,13 @@
     "agent",
     "testing",
     "verification"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MCSA233/oracle-forge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MCSA233/oracle-forge/issues"
+  },
+  "homepage": "https://github.com/MCSA233/oracle-forge#readme"
 }

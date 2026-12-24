@@ -2,13 +2,15 @@
 
 ![Oracle Forge — seal the original's behavior before any rewrite](docs/hero.svg)
 
+[![CI](https://github.com/MCSA233/oracle-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/MCSA233/oracle-forge/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Seal the original's behavior before any rewrite.**
 
 > REA helps your agent understand what an app does. Oracle Forge helps you check whether the rewrite still does the same thing.
 
 Oracle Forge turns an existing implementation into a **sealed behavioral exam**: a finite set of generated boundary inputs plus the original's recorded outputs, bound by a SHA-256 seal. Any AI rewrite, migration, upgrade or port can then sit that exam. The first mismatch is shrunk into a minimal counterexample — and the verdict is never an LLM's opinion.
 
-**Status: v0.2.2 (2026-12-24), local first release. Not yet published to GitHub/npm.** Working name: Oracle Forge. v0.2 cut the runtime source in half; v0.2.1 fixes a raw-number spoofing edge found in review.
+**Status: v0.2.2 (2026-12-24) — public on GitHub: [MCSA233/oracle-forge](https://github.com/MCSA233/oracle-forge). Not published to npm.** Oracle Forge. v0.2 cut the runtime source in half; v0.2.1 fixes a raw-number spoofing edge found in review.
 
 ---
 
@@ -241,7 +243,7 @@ Honest scope: structured object/array seeds now again get swap/truncate/nest/see
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — invariants, verification commands, good first issues
 - [SECURITY.md](SECURITY.md) — private reports; threat model
-- [docs/LAUNCH.md](docs/LAUNCH.md) — launch kit (not yet published)
+- [docs/LAUNCH.md](docs/LAUNCH.md) — launch kit and public launch record
 - [docs/demo-report.html](docs/demo-report.html) — shareable real-run report
 
 ## License
