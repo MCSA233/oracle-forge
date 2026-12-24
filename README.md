@@ -14,7 +14,7 @@ Oracle Forge turns an existing implementation into a **sealed behavioral exam**:
 
 **Status: v0.3.0 (2026-12-24) — public on GitHub: [MCSA233/oracle-forge](https://github.com/MCSA233/oracle-forge). Not published to npm.** v0.3 adds a plain-language onboarding layer (Chinese guide, live explainer, AI prompt, one-click demo). v0.2 cut the runtime source in half; v0.2.1 fixed a raw-number spoofing edge.
 
-**New here, or not a coder?** Start with the [中文白话说明](README.zh-CN.md) or the [live explainer](https://MCSA233.github.io/oracle-forge/), see the [real-run report](docs/demo-report.html), or copy the [AI prompt](docs/USE_WITH_AI.md) and let a coding agent do the work. On Windows, double-click **一键体验.bat** to run both demos.
+**No install? Try the [30-second mini exam](https://MCSA233.github.io/oracle-forge/#mini-exam) in your browser** — type one `"` and watch the rewrite and the original disagree. New here, or not a coder? Start with the [中文白话说明](README.zh-CN.md) or the [live explainer](https://MCSA233.github.io/oracle-forge/), see the [real-run report](docs/demo-report.html), or copy the [AI prompt](docs/USE_WITH_AI.md) and let a coding agent do the work. On Windows, double-click **一键体验.bat** to run both demos.
 
 ---
 

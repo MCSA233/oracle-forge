@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oracle Forge（行为考卷）— 给 AI 改过的代码出一张原版考卷</title>
-<meta name="description" content="AI 改完代码，怎么知道有没有改坏？Oracle Forge 让原版先出 60 道行为考卷，再让 AI 改写去考；错一处就缩成最小反例。开源、本地运行、不用 LLM 打分。">
+<meta name="description" content="AI 改完代码，怎么知道有没有改坏？Oracle Forge 让原版先出 60 道行为考卷，再让 AI 改写去考；错一处就缩成最小反例。开源、本地运行、不用 LLM 打分。含 30 秒交互小考。">
 <meta property="og:title" content="Oracle Forge — 给 AI 改过的代码出一张原版考卷">
 <meta property="og:description" content="让原版先出卷；AI 改写去考；错哪题，缩成最小反例。">
 <meta property="og:image" content="https://MCSA233.github.io/oracle-forge/demo-report.png">
@@ -66,20 +66,86 @@ ul.clean { margin:8px 0 0; padding-left:21px; color:#b9c9dd; line-height:1.8; }
 footer { margin-top:50px; border-top:1px solid var(--line); padding:24px 0 40px; color:#7790ad; font-size:13px; display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; }
 @media (max-width:850px) { .hero, .two, .three { grid-template-columns:1fr; } .steps { grid-template-columns:1fr 1fr; } h1 { font-size:46px; } }
 @media (max-width:520px) { .steps { grid-template-columns:1fr; } .stat { grid-template-columns:1fr; } }
+
+/* ===== 30-second mini exam (2026-12-25) ===== */
+.mini-exam { padding-top:46px; }
+.mini-head { display:grid; grid-template-columns:1.15fr .85fr; gap:26px; align-items:end; }
+.mini-head .sec { margin:0; }
+.mini-sub { margin:0; color:var(--muted); font-size:15px; line-height:1.7; }
+.exam-board { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px; }
+.exam-col { border:1px solid var(--line); border-radius:18px; padding:20px; background:rgba(11,31,54,.66); }
+.exam-caption { color:var(--muted); font-family:ui-monospace,Consolas,monospace; font-size:12px; letter-spacing:.04em; display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
+.seed-chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+.seed-chip { cursor:pointer; border:1px solid var(--line); border-radius:999px; background:#0a223d; color:#dce9f7; padding:7px 11px; font:12px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace; }
+.seed-chip:hover { border-color:var(--sky); }
+.seed-chip .ok { color:var(--green); margin-left:5px; }
+.seed-chip:focus-visible, .tagbtn:focus-visible, #examInput:focus-visible, .exam-actions button:focus-visible { outline:2px solid var(--sky); outline-offset:2px; }
+.mini-note { font-size:13px; color:var(--muted); line-height:1.65; margin:11px 0 0; }
+.mini-note b { color:var(--ink); }
+.mini-note code, .mini-foot code { color:#cfe3f7; }
+.exam-label { display:block; font-size:13px; color:#cfe3f7; margin-top:20px; font-weight:600; }
+.exam-input-row { display:flex; gap:8px; align-items:stretch; margin-top:8px; }
+.prompt-mark { display:flex; align-items:center; color:var(--sky); font-family:ui-monospace,Consolas,monospace; font-size:18px; }
+#examInput { flex:1; min-width:0; resize:none; border:1px solid var(--line); border-radius:10px; background:#081a31; color:var(--ink); padding:10px 12px; font:16px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; min-height:43px; height:43px; }
+.tagbtn { cursor:pointer; border:1px solid var(--line); border-radius:10px; background:#0d2948; color:var(--ink); padding:8px 11px; font-size:12px; white-space:nowrap; }
+.tagbtn:hover { border-color:var(--sky); }
+.out-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+.out-card { border:1px solid var(--line); border-radius:12px; padding:14px; min-height:128px; background:#081a31; display:flex; flex-direction:column; gap:7px; transition:border-color .18s, background .18s; }
+.out-label { color:var(--muted); font-size:12px; }
+.out-card code { font-size:26px; line-height:1.25; color:var(--ink); white-space:pre-wrap; word-break:break-all; font-weight:750; display:block; flex:1; align-self:center; align-content:center; min-height:40px; width:100%; text-align:center; }
+.out-card small { color:#6f8bab; font-size:11px; }
+.out-card.is-good { border-color:rgba(134,239,172,.5); }
+.out-card.is-good code { color:var(--green); }
+.out-card.is-bad { border-color:rgba(248,113,113,.72); background:rgba(248,113,113,.07); }
+.out-card.is-bad code { color:var(--red); }
+.exam-verdict { margin-top:12px; padding:10px 12px; border-radius:10px; font-size:14px; line-height:1.5; border:1px solid var(--line); }
+.exam-verdict.is-pass { border-color:rgba(134,239,172,.35); background:rgba(134,239,172,.07); color:#b8f0cf; }
+.exam-verdict.is-fail { border-color:rgba(248,113,113,.45); background:rgba(248,113,113,.08); color:#ffd0d0; }
+.exam-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.exam-actions .btn { cursor:pointer; font-family:inherit; font-size:14px; line-height:1.4; }
+.exam-reveal { margin-top:16px; border:1px solid rgba(251,191,36,.42); border-radius:18px; background:rgba(251,191,36,.065); padding:22px; }
+.exam-reveal[hidden] { display:none; }
+.reveal-top { display:flex; gap:22px; align-items:flex-start; }
+.reveal-num { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:54px; font-weight:800; letter-spacing:-.04em; color:var(--amber); line-height:1; white-space:nowrap; }
+.reveal-num span { font-size:24px; color:#d7b45e; font-weight:600; }
+.reveal-top h3 { font-size:19px; line-height:1.45; margin:0 0 6px; }
+.reveal-top p { margin:0; font-size:14px; }
+.reveal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+.reveal-grid > div { border-top:1px solid rgba(251,191,36,.27); padding-top:10px; }
+.reveal-grid span { display:block; color:var(--muted); font-size:12px; margin-bottom:4px; }
+.reveal-grid strong { display:block; font-size:16px; line-height:1.45; }
+.reveal-grid small { display:block; color:var(--muted); font-size:12px; line-height:1.6; margin-top:4px; }
+.reveal-grid .seal { font-family:ui-monospace,Consolas,monospace; font-size:13px; }
+.reveal-foot { margin:14px 0 0; font-size:13px; }
+.mini-foot { margin:13px 0 0; color:#6f8bab; font-size:12px; line-height:1.7; }
+@media (max-width:850px) {
+  .mini-head, .exam-board { grid-template-columns:1fr; }
+  .mini-head { gap:10px; align-items:start; }
+  .reveal-top { flex-direction:column; gap:8px; }
+  .reveal-num { font-size:46px; }
+  .reveal-grid { grid-template-columns:1fr; }
+}
+@media (max-width:520px) {
+  .exam-col { padding:16px; }
+  .exam-input-row { flex-wrap:wrap; }
+  .tagbtn { flex:0 0 auto; }
+  .out-grid { grid-template-columns:1fr; }
+  .out-card { min-height:96px; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="site">
   <b>ORACLE FORGE · 行为考卷</b>
-  <nav><a href="https://github.com/MCSA233/oracle-forge">GitHub</a><a href="https://github.com/MCSA233/oracle-forge/discussions/1">反馈 / Feedback</a><a href="https://github.com/MCSA233/oracle-forge/blob/main/README.zh-CN.md">中文说明</a><a href="https://github.com/MCSA233/oracle-forge/blob/main/README.md">English</a><a href="#prompt">给 AI 的提示词</a></nav>
+  <nav><a href="#mini-exam">30 秒小考</a><a href="https://github.com/MCSA233/oracle-forge">GitHub</a><a href="https://github.com/MCSA233/oracle-forge/discussions/1">反馈 / Feedback</a><a href="https://github.com/MCSA233/oracle-forge/blob/main/README.zh-CN.md">中文说明</a><a href="https://github.com/MCSA233/oracle-forge/blob/main/README.md">English</a><a href="#prompt">给 AI 的提示词</a></nav>
 </header>
 
 <div class="hero">
   <div>
     <p class="kicker">开源 · 本地运行 · 不用 LLM 打分</p>
     <h1>AI 改完代码，<br>怎么知道有没有<span>改坏？</span></h1>
-    <p class="lede">让<strong>原版</strong>先出一张 60 题的行为考卷，AI 改写去考；只要有一处不一样，就自动缩成一个最小的反例给你看。它不靠模型打分，是真实的输入 → 输出比较。</p>
+    <p class="lede">让<strong>原版</strong>先出一张 60 题的行为考卷，AI 改写去考；只要有一处不一样，就自动缩成一个最小的反例给你看。它不靠模型打分，是真实的输入 → 输出比较。<a href="#mini-exam" style="font-weight:650;margin-left:6px">先玩 30 秒小考 ↓</a></p>
     <div class="cta"><a class="btn primary" href="demo-report.html">看真实运行报告 →</a><a class="btn" href="https://github.com/MCSA233/oracle-forge/releases/latest">下载最新版</a><a class="btn" href="#prompt">完全不懂代码？复制给 AI →</a></div>
   </div>
   <div class="card">
@@ -94,6 +160,58 @@ footer { margin-top:50px; border-top:1px solid var(--line); padding:24px 0 40px;
     </div>
   </div>
 </div>
+
+
+<section id="mini-exam" class="mini-exam" aria-labelledby="miniTitle" data-testid="mini-exam">
+  <div class="mini-head">
+    <div>
+      <p class="kicker">30 秒 · 不用安装 · 自己抓一只虫</p>
+      <h2 class="sec" id="miniTitle">只差一个双引号。</h2>
+    </div>
+    <p class="mini-sub">先不读原理。亲手试一个输入：<br>看看「原版」和「AI 改写」在哪儿分岔。</p>
+  </div>
+  <div class="exam-board">
+    <div class="exam-col">
+      <div class="exam-caption"><span class="tag">STEP 1</span> 手写的 5 个测试例子（seeds）</div>
+      <div class="seed-chips" id="seedChips" aria-label="手写的五个测试例子"></div>
+      <p class="mini-note">这 5 个例子，<b>两个版本全过</b>——因为它们都没带双引号。</p>
+      <label class="exam-label" for="examInput">不信？自己输入一个字符串：</label>
+      <div class="exam-input-row">
+        <span class="prompt-mark" aria-hidden="true">→</span>
+        <textarea id="examInput" data-testid="exam-input" rows="1" autocomplete="off" spellcheck="false" aria-describedby="examHelp">Alice</textarea>
+        <button id="btnQuote" data-testid="exam-quote" type="button" class="tagbtn">试一个双引号</button>
+      </div>
+      <p class="mini-note" id="examHelp">可输入 <code>Bob, Jr.</code>、换行、空字符串——或一个 <code>"</code>。换行会显示成 <code>\n</code>。</p>
+    </div>
+    <div class="exam-col">
+      <div class="exam-caption"><span class="tag">STEP 2</span> 同一个输入，两边各返回什么？</div>
+      <div class="out-grid">
+        <div class="out-card" id="origCard"><span class="out-label">原版 · 标准答案</span><code id="origOut" data-testid="orig-out">Alice</code><small>old.mjs — RFC 4180 转义</small></div>
+        <div class="out-card" id="newCard"><span class="out-label">AI 改写 · 候选</span><code id="newOut" data-testid="new-out">Alice</code><small>new.mjs — 漏了双引号翻倍</small></div>
+      </div>
+      <div id="examVerdict" class="exam-verdict is-pass" role="status" aria-live="polite" data-testid="exam-verdict">✓ 这题两边一样。改写版过了。</div>
+      <div class="exam-actions">
+        <button id="btnSixty" type="button" class="btn primary" data-testid="exam-sixty">让原版出 60 道题 ↓</button>
+      </div>
+    </div>
+  </div>
+  <div id="examReveal" class="exam-reveal" data-testid="exam-reveal" hidden>
+    <div class="reveal-top">
+      <div class="reveal-num" aria-label="60 题中有 4 题不一致">4 <span>/ 60</span></div>
+      <div>
+        <h3>5 个手写 seeds 全过。原版出的 60 题，抓出 4 处不同。</h3>
+        <p>真实卷面：5 seeds + 30 boundary + 18 mutation + 7 type = 60 题。最小反例缩到只有一个双引号。</p>
+      </div>
+    </div>
+    <div class="reveal-grid">
+      <div><span>最小反例</span><strong>1 个双引号 <code>"</code></strong><small>原版返回 <code>""""</code>，改写返回 <code>"""</code>。</small></div>
+      <div><span>自动缩小</span><strong>16 → 4 字符</strong><small>91 probes · 185 次 runner 调用</small></div>
+      <div><span>封条</span><strong class="seal">sha256:2256e5ad…f7302</strong><small>同一张考卷也把修复版验到 60/60 PASS。</small></div>
+    </div>
+    <p class="reveal-foot">这不是动画：数字来自真实 <code>judge-fail.json</code> 与 <code>demo-output.txt</code>。<a href="demo-report.html">打开完整真实报告 →</a></p>
+  </div>
+  <p class="mini-foot">小考里的两段函数与真实 demo 的 <code>old.mjs</code> / <code>new.mjs</code> 同一逻辑；只是去掉 JSON 外壳、直接显示返回的字符串。</p>
+</section>
 
 <section>
   <h2 class="sec">它是怎么工作的？</h2>
@@ -181,5 +299,49 @@ footer { margin-top:50px; border-top:1px solid var(--line); padding:24px 0 40px;
   });
 })();
 </script>
+
+<script>
+/* 30-second mini exam: same logic as examples/01-csv-escape old.mjs / new.mjs,
+   with the JSON envelope removed. Real 60-case numbers come from judge-fail.json. */
+(function(){
+  var seeds=['Alice','Bob, Jr.','line1\nline2','','plain text'];
+  var input=document.getElementById('examInput');
+  if(!input) return;
+  var origOut=document.getElementById('origOut'), newOut=document.getElementById('newOut');
+  var origCard=document.getElementById('origCard'), newCard=document.getElementById('newCard');
+  var verdict=document.getElementById('examVerdict'), reveal=document.getElementById('examReveal');
+  var chips=document.getElementById('seedChips'), btnQuote=document.getElementById('btnQuote'), btnSixty=document.getElementById('btnSixty');
+  function originalCsvField(s){ return /[",\r\n]/.test(s) ? '"' + s.replaceAll('"','""') + '"' : s; }
+  function rewriteCsvField(s){ return /[",\r\n]/.test(s) ? '"' + s + '"' : s; }
+  function visible(s){ if(s==='') return '（空字符串）'; return s.replace(/\r/g,'\\r').replace(/\n/g,'\\n'); }
+  function update(){
+    var s=input.value;
+    var a=originalCsvField(s), b=rewriteCsvField(s), same=a===b;
+    origOut.textContent=visible(a); newOut.textContent=visible(b);
+    origCard.classList.toggle('is-good', same); origCard.classList.toggle('is-bad', false);
+    newCard.classList.toggle('is-good', same); newCard.classList.toggle('is-bad', !same);
+    verdict.className='exam-verdict '+(same?'is-pass':'is-fail');
+    verdict.textContent=same ? '✓ 这题两边一样。改写版过了。' : '✗ 这题不一样：原版返回 '+a.length+' 个字符，AI 改写返回 '+b.length+' 个字符。这就是原版会抓住的那种不同。';
+  }
+  seeds.forEach(function(seed){
+    var b=document.createElement('button'); b.type='button'; b.className='seed-chip'; b.setAttribute('data-seed',seed);
+    var label=seed==='' ? '（空字符串）' : seed.replace(/\n/g,'\\n');
+    b.appendChild(document.createTextNode(label));
+    var ok=document.createElement('span'); ok.className='ok'; ok.textContent='✓'; b.appendChild(ok);
+    b.setAttribute('aria-label','把输入设为 '+label);
+    b.addEventListener('click', function(){ input.value=seed; update(); });
+    chips.appendChild(b);
+  });
+  btnQuote.addEventListener('click', function(){ input.value='"'; update(); });
+  input.addEventListener('input', update);
+  btnSixty.addEventListener('click', function(){
+    reveal.hidden=!reveal.hidden;
+    btnSixty.textContent=reveal.hidden ? '让原版出 60 道题 ↓' : '收起真实卷面 ↑';
+    if(!reveal.hidden) reveal.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  update();
+})();
+</script>
+
 </body>
 </html>

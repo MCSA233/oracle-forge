@@ -2,6 +2,13 @@
 
 Public releases: [v0.3.0](https://github.com/MCSA233/oracle-forge/releases/tag/v0.3.0) · [v0.2.2](https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2).
 
+## Unreleased — 2026-12-25
+
+Docs/landing only; runtime and tests unchanged.
+
+- Add a no-install **30-second mini exam** to docs/index.html: the five hand-written seeds pass both versions; a user-typed `"` reveals the 4-character vs 3-character output difference. It uses the same `csvField` logic as examples/01-csv-escape old.mjs / new.mjs.
+- Reveal cites the real run in `judge-fail.json`: 4/60 mismatches, minimal counterexample `"`, 16 → 4 chars, seal `sha256:2256e5ad…f7302`; links to demo-report.html. Includes mobile layout and static checks in `scripts/check-visual.mjs`.
+
 ## v0.3.0 — 2026-12-24
 
 Accessible onboarding for non-coders. No core runtime change: 461 nonblank, 38 tests, same CLI/MCP contract except the version string.
