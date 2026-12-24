@@ -28,21 +28,22 @@ v0.1.0 — red-team-hardened initial release.
 
   > I kept seeing AI rewrites pass the tests we thought of and still differ on edge cases. Oracle Forge turns the original implementation into a finite sealed exam: seeds + boundary/mutation inputs, expected outputs, SHA-256 seal. A candidate is run against the same exam; the first mismatch is shrunk to a minimal counterexample. No LLM in the judge.
   >
-  > A 2026 study reports 40.8% of translations that passed parity tests had actually diverged. Oracle Forge is not a proof — PASS only covers the sealed exam. This is v0.2: CLI + MCP + Skill, zero deps, Node 24. Independent red-team found a blocker and high issues; fixed with regression tests. Feedback on blind spots and the runner protocol is welcome.
+  > A 2026 study reports 40.8% of translations that passed parity tests had actually diverged. Oracle Forge is not a proof — PASS only covers the sealed exam. This is v0.3: CLI + MCP + Skill, zero deps, Node 24, with a plain-Chinese guide and a live explainer at https://MCSA233.github.io/oracle-forge/ . Independent red-team found a blocker and high issues; fixed with regression tests. Feedback on blind spots and the runner protocol is welcome.
 
 ## Chinese short post (draft)
 
-> 做个小开源：**Oracle Forge**。让 AI 改代码前，先让原版出一张封好的行为考卷；候选逐题跑，第一处分叉自动缩成最小反例。没有 LLM 裁判。
+> 做个小开源：**Oracle Forge（行为考卷）**。AI 改代码前，先让原版出一张封好的行为考卷；候选逐题跑，第一处分叉自动缩成最小反例。没有 LLM 裁判。
 > 60 题 CSV demo：5 个普通 seeds 全过；封卷后找出 4 处，缩到 1 个双引号；修好 60/60 PASS。PASS 不是证明等价。
-> 38 测试、零依赖、MCP + Skill。独立红队审计 + v0.2 复核 PASS；源码 936→461 行（不到一半）。
-> GitHub 没发出来（缺账号授权）。想要链接的蹲一下。
+> 38 测试、零依赖、CLI + MCP + Skill；源码 936→461 行（不到一半）。独立红队审计。
+> 不懂代码也能用：白话首页 https://MCSA233.github.io/oracle-forge/ ，或把页面上的提示词复制给 AI。仓库：https://github.com/MCSA233/oracle-forge 。
+> 想试的、想吐槽的都欢迎；刚上线，0 star，求真实反馈。
 
-## Pre-publish checklist (needs user)
+## Pre-publish checklist (done 2026-12-24; npm skipped)
 
 1. User authorizes GitHub access / signs in.
-2. Add origin remote, push main and tags v0.1.0, v0.2.0, v0.2.1, v0.2.2.
-3. Wait for GitHub Actions CI (Ubuntu + Windows, Node 24): node --test, LOC gate, demo.
-4. Verify repo About/topics/license and README hero render.
+2. Add origin remote, push main and tags v0.1.0..v0.3.0 (done).
+3. GitHub Actions CI (Ubuntu + Windows, Node 24) — success (done).
+4. Repo About/topics/license, README hero, Pages and copy button — verified (done).
 5. Optional npm: check npm view oracle-forge first; set private to false only after availability confirmed; publish with --access public.
 6. Update README status (remove not-yet-published wording), add links, update summary.
 7. Do NOT claim stars/users/production-ready; none yet.
