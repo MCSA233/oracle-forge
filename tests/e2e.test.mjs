@@ -62,7 +62,7 @@ test('CLI seal -> PASS/FAIL judge -> tamper INVALID -> inspect', async (t) => {
 
 test('CLI exposes help and version', () => {
   const h = cli(['--help']); assert.equal(h.status, 0); assert.match(h.stdout, /Oracle Forge/);
-  const v = cli(['--version']); assert.equal(v.status, 0); assert.equal(v.stdout.trim(), '0.2.2');
+  const v = cli(['--version']); assert.equal(v.status, 0); assert.equal(v.stdout.trim(), '0.3.0');
 });
 
 

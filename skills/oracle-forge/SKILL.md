@@ -50,3 +50,19 @@ Pass --old if the exam's recorded oldCommand is not runnable from this directory
 - Exam: N cases, categories, seal sha256:…
 - For FAIL: minimal input, expected, actual, diff path, shrink N→M chars; whether original reproduced the sealed expectation
 - Caveat: NOT A PROOF; only the sealed finite exam was checked.
+
+## Plain-language mode (for non-programmers)
+
+If the user says they do not code or are new to this:
+
+1. Do the whole workflow for them (write runner, seeds, seal, judge). Do not ask them to type CLI commands.
+2. Explain with a simple analogy: the original sets a sealed exam; the rewritten code sits it; a wrong answer is shrunk to the smallest example.
+3. Specifically say what to look for: PASS_ON_SEALED_EXAM means the sealed cases all matched, NOT a proof of equivalence.
+4. On FAIL, translate the minimal counterexample into one plain sentence before suggesting a fix; do not silently "fix" their code.
+5. Point them to README.zh-CN.md and docs/USE_WITH_AI.md for the copy-paste version of this request.
+
+## Docs for humans and agents
+
+- README.md (English), README.zh-CN.md (plain Chinese), docs/USE_WITH_AI.md (prompts)
+- docs/index.html (live explainer), docs/THREAT_MODEL.md (what it cannot do), AGENTS.md (repo agent guide)
+- Never claim that an LLM review or a finite exam proves equivalence.

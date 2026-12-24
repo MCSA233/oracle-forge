@@ -1,4 +1,6 @@
-# LOC ledger — v0.1 → v0.2 → v0.2.1 → v0.2.2
+# LOC ledger — v0.1 → v0.2.2 core (unchanged at v0.3.0)
+
+> v0.3.0 adds onboarding docs/launchers/checks only. The core runtime src/ + bin/ is unchanged: 461 nonblank / 493 total, 38 tests. This ledger still applies.
 
 Hard requirement: **v0.2 uses at most half the nonblank source lines of v0.1 while keeping the CLI/MCP features and the test suite green.**
 

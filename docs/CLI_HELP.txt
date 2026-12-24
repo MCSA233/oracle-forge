@@ -1,4 +1,5 @@
 Oracle Forge — seal the original's behavior before any rewrite.
+New here or not a coder? Open README.zh-CN.md / docs/index.html, or let an AI agent use skills/oracle-forge/SKILL.md for you.
 
 USAGE
   oracle-forge seal --old CMD --seeds FILE [--out DIR] [--cases N] [--seed STR] [--timeout MS] [--name STR] [--json]

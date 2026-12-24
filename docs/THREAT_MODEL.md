@@ -1,4 +1,4 @@
-# Oracle Forge — Threat Model / Limitations (v0.1–v0.2.2)
+# Oracle Forge — Threat Model / Limitations (v0.1–v0.3.0)
 
 ## 信任模型
 
@@ -46,6 +46,10 @@
 
 v0.2：同功能、同测试、源码非空行 ≤v0.1 50%，无新增功能。
 v0.3+：HTTP API adapters、--repeat 稳定性、自动种子提取、GitHub Action、公开考卷。
+
+## v0.3.0 note
+
+v0.3.0 adds onboarding docs, a landing page, prompts and launchers only. No new core safety claims or runtime behavior; the threat model and limits are unchanged from v0.2.2.
 
 ## v0.2.2 note
 

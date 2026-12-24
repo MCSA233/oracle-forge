@@ -52,3 +52,8 @@
 - CI workflow now calls node scripts/verify.mjs (full chain: tests, LOC gate, both detection sweeps, visuals, both demos). Full-chain run [51499850697](https://github.com/MCSA233/oracle-forge/actions/runs/51499850697): **success on both ubuntu-latest and windows-latest** (Node 24).
 - Release v0.2.2 published: https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2 . Tag target de47e13; asset OracleForge_v0.2.2_20261224.zip (297,088 bytes).
 - npm not published (name availability not confirmed; package remains private). No real users/stars yet; do not claim otherwise.
+
+## Phase 7 — v0.3.0 accessible onboarding (2026-12-24) — IN PROGRESS
+- Added README.zh-CN.md (plain Chinese), docs/index.html (GitHub Pages explainer), docs/USE_WITH_AI.md (copy-paste AI prompts), 一键体验.bat, AGENTS.md, llms.txt.
+- Added scripts/check-links.mjs (48 local links) and extended visual checks; README top/roadmap/naming/community updated; package metadata version 0.3.0.
+- Core runtime unchanged at 461 nonblank / 38 tests. Expected: full verify, CI, v0.3.0 release, Pages live.

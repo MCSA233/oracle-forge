@@ -1,7 +1,7 @@
 {
   "name": "oracle-forge",
-  "version": "0.2.2",
-  "description": "Seal the original's behavior before any rewrite — sealed behavioral exams + differential oracle.",
+  "version": "0.3.0",
+  "description": "Give AI rewrites an exam from the original: sealed behavioral tests, deterministic judging, and minimal counterexamples. Zero deps; CLI + MCP + Skill.",
   "type": "module",
   "bin": {
     "oracle-forge": "bin/oracle-forge.mjs",
@@ -25,7 +25,13 @@
     "migration",
     "agent",
     "testing",
-    "verification"
+    "verification",
+    "ai-coding",
+    "ai-code-review",
+    "regression-testing",
+    "oracle-based-testing",
+    "software-testing",
+    "agent-skill"
   ],
   "repository": {
     "type": "git",
@@ -34,5 +40,6 @@
   "bugs": {
     "url": "https://github.com/MCSA233/oracle-forge/issues"
   },
-  "homepage": "https://github.com/MCSA233/oracle-forge#readme"
+  "homepage": "https://MCSA233.github.io/oracle-forge/",
+  "author": "A2ZH (https://github.com/MCSA233)"
 }

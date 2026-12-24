@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Forge（行为考卷）— 给 AI 改过的代码出一张原版考卷</title>
+<meta name="description" content="AI 改完代码，怎么知道有没有改坏？Oracle Forge 让原版先出 60 道行为考卷，再让 AI 改写去考；错一处就缩成最小反例。开源、本地运行、不用 LLM 打分。">
+<meta property="og:title" content="Oracle Forge — 给 AI 改过的代码出一张原版考卷">
+<meta property="og:description" content="让原版先出卷；AI 改写去考；错哪题，缩成最小反例。">
+<meta property="og:image" content="https://MCSA233.github.io/oracle-forge/demo-report.png">
+<meta property="og:type" content="website">
+<style>
+:root { color-scheme: dark; --bg:#061120; --panel:#0b1f36; --line:#1e3a5f; --ink:#e5edf7; --muted:#93a9c2; --sky:#7dd3fc; --violet:#a78bfa; --red:#f87171; --green:#86efac; --amber:#fbbf24; }
+* { box-sizing:border-box; }
+html,body { margin:0; background:var(--bg); color:var(--ink); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; scroll-behavior:smooth; }
+body { background:radial-gradient(900px 500px at 86% -5%, rgba(56,189,248,.22), transparent 60%), radial-gradient(700px 480px at 0% 105%, rgba(251,146,60,.13), transparent 65%), var(--bg); }
+a { color:var(--sky); text-decoration:none; } a:hover { text-decoration:underline; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+header.site { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px 0; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; letter-spacing:.08em; }
+header.site b { color:var(--ink); letter-spacing:.14em; }
+nav { display:flex; flex-wrap:wrap; gap:16px; }
+.hero { padding:54px 0 38px; display:grid; grid-template-columns:1.2fr .8fr; gap:36px; align-items:center; }
+.kicker { color:var(--sky); font-family:ui-monospace,Consolas,monospace; font-size:13px; letter-spacing:.13em; margin:0 0 16px; }
+h1 { margin:0; font-size:clamp(40px,6.6vw,80px); line-height:1.05; letter-spacing:-.045em; font-weight:800; }
+h1 span { background:linear-gradient(90deg,#7dd3fc,#a78bfa 58%,#fb923c); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lede { color:#b9c9dd; font-size:19px; line-height:1.7; margin:24px 0 0; max-width:660px; }
+.cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+.btn { display:inline-block; border:1px solid var(--line); border-radius:12px; padding:12px 18px; color:var(--ink); font-weight:650; background:rgba(11,31,54,.8); }
+.btn:hover { text-decoration:none; border-color:#3b82c4; }
+.btn.primary { background:linear-gradient(90deg,#0ea5e9,#7c3aed); border-color:transparent; color:white; }
+.card { background:linear-gradient(180deg,rgba(15,36,64,.95),rgba(8,26,49,.95)); border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 16px 45px rgba(0,0,0,.2); }
+.hero .card { padding:20px; }
+.hero .card h2 { font-size:14px; letter-spacing:.02em; color:var(--muted); margin:0 0 14px; font-weight:600; }
+.big { font-family:ui-monospace,Consolas,monospace; font-size:42px; font-weight:800; letter-spacing:-.03em; color:var(--red); line-height:1; }
+.stat { display:grid; grid-template-columns:1fr 1fr; gap:15px 20px; margin-top:18px; }
+.stat div { border-top:1px solid var(--line); padding-top:11px; }
+.stat small { display:block; color:var(--muted); font-size:12px; margin-bottom:4px; }
+.stat b { font-size:19px; }
+section { padding:40px 0 4px; }
+h2.sec { font-size:30px; letter-spacing:-.03em; margin:0 0 18px; }
+h3 { margin:0 0 8px; font-size:18px; }
+p { color:#b9c9dd; line-height:1.7; }
+.steps { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.step { border-top:2px solid var(--line); padding:14px 6px 0 0; }
+.step .n { font-family:ui-monospace,Consolas,monospace; color:var(--sky); font-size:12px; }
+.step b { display:block; margin:8px 0 7px; font-size:17px; }
+.step p { margin:0; font-size:14px; color:var(--muted); }
+.panel { border:1px solid var(--line); border-radius:18px; background:rgba(11,31,54,.66); padding:24px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.tag { display:inline-block; font-family:ui-monospace,Consolas,monospace; font-size:12px; border:1px solid var(--line); border-radius:999px; padding:4px 10px; color:#cfe3f7; background:rgba(11,31,54,.6); }
+table.plain { width:100%; border-collapse:collapse; font-size:14px; }
+table.plain th, table.plain td { border-bottom:1px solid var(--line); text-align:left; padding:11px 8px; vertical-align:top; }
+table.plain th { color:var(--muted); font-weight:600; }
+code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; color:#cfe3f7; font-size:.92em; }
+pre { white-space:pre-wrap; word-break:break-word; background:#081a31; border:1px solid var(--line); border-radius:12px; padding:16px; line-height:1.65; overflow:auto; font-size:13px; color:#d8e6f6; }
+.copyrow { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.copyrow h3 { margin:0; }
+.copybtn { cursor:pointer; border:1px solid var(--line); border-radius:10px; color:var(--ink); background:#0d2948; padding:8px 13px; font-weight:600; }
+.copybtn.done { color:var(--green); border-color:rgba(134,239,172,.5); }
+.shot { width:100%; border-radius:16px; border:1px solid var(--line); display:block; }
+.quote { border-left:3px solid var(--amber); background:rgba(251,191,36,.08); padding:14px 18px; border-radius:0 10px 10px 0; color:#ecd7a3; font-size:14px; line-height:1.65; }
+ul.clean { margin:8px 0 0; padding-left:21px; color:#b9c9dd; line-height:1.8; }
+footer { margin-top:50px; border-top:1px solid var(--line); padding:24px 0 40px; color:#7790ad; font-size:13px; display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; }
+@media (max-width:850px) { .hero, .two, .three { grid-template-columns:1fr; } .steps { grid-template-columns:1fr 1fr; } h1 { font-size:46px; } }
+@media (max-width:520px) { .steps { grid-template-columns:1fr; } .stat { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <b>ORACLE FORGE · 行为考卷</b>
+  <nav><a href="https://github.com/MCSA233/oracle-forge">GitHub</a><a href="https://github.com/MCSA233/oracle-forge/blob/main/README.zh-CN.md">中文说明</a><a href="https://github.com/MCSA233/oracle-forge/blob/main/README.md">English</a><a href="#prompt">给 AI 的提示词</a></nav>
+</header>
+
+<div class="hero">
+  <div>
+    <p class="kicker">开源 · 本地运行 · 不用 LLM 打分</p>
+    <h1>AI 改完代码，<br>怎么知道有没有<span>改坏？</span></h1>
+    <p class="lede">让<strong>原版</strong>先出一张 60 题的行为考卷，AI 改写去考；只要有一处不一样，就自动缩成一个最小的反例给你看。它不靠模型打分，是真实的输入 → 输出比较。</p>
+    <div class="cta"><a class="btn primary" href="demo-report.html">看真实运行报告 →</a><a class="btn" href="https://github.com/MCSA233/oracle-forge/releases/latest">下载最新版</a><a class="btn" href="#prompt">完全不懂代码？复制给 AI →</a></div>
+  </div>
+  <div class="card">
+    <h2>一个真实的 60 题考卷</h2>
+    <div class="big">4 / 60</div>
+    <p style="margin:9px 0 0;color:#93a9c2;font-size:14px">CSV 转义重写：人手写的 5 个例子全过，原版出的 60 题抓出 4 处不同。</p>
+    <div class="stat">
+      <div><small>最小反例</small><b>16 → 4 字符</b></div>
+      <div><small>最后缩成</small><b>1 个双引号</b></div>
+      <div><small>修复后的同一张卷</small><b style="color:var(--green)">60 / 60 PASS</b></div>
+      <div><small>LLM 裁判调用</small><b>0 次</b></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2 class="sec">它是怎么工作的？</h2>
+  <div class="steps">
+    <div class="step"><div class="n">01 / 原版出卷</div><b>旧代码给你出题</b><p>从你的旧实现自动生成边界、结构变异、类型异常等 60 道题，记录旧代码的答案，封上 SHA-256 封条。</p></div>
+    <div class="step"><div class="n">02 / AI 改写</div><b>新代码去考</b><p>AI 改写、迁移或升级后的版本做同一张、没动过的考卷。</p></div>
+    <div class="step"><div class="n">03 / 找不同</div><b>错哪题一目了然</b><p>每个输入给旧、新两边跑；一眼看到第一处不同：input、期望、实际。</p></div>
+    <div class="step"><div class="n">04 / 缩到最小</div><b>只留最关键的输入</b><p>自动把反例缩到最小（16→4 字符，甚至空对象 {}），你能看懂。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">两个真实例子（不是 PPT）</h2>
+  <div class="two">
+    <div class="card"><span class="tag">字符串重写</span><h3 style="margin-top:14px">CSV 转义：漏掉的双引号</h3><p style="font-size:14px">改写版处理了逗号、换行，5 个手写 seeds 全过。60 题里错了 4 题；缩到只有 <code>"</code> 的 4 字符输入。修复后 60/60。</p><p style="margin-bottom:0"><a href="demo-report.html">打开真实报告</a></p></div>
+    <div class="card"><span class="tag">结构化对象</span><h3 style="margin-top:14px">配置规范化：漏掉的默认值</h3><p style="font-size:14px">4 个正常配置 seeds 全过。60 题里错了 7 题：缺 active 时应该默认 true，重写却变成 false。缩到空对象 {}。修复后 60/60。</p><p style="margin-bottom:0"><a href="https://github.com/MCSA233/oracle-forge/blob/main/docs/demo2-output.txt">看第二 demo 输出</a></p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">它是给谁用的？</h2>
+  <div class="three">
+    <div class="panel"><h3>完全不懂代码</h3><p style="font-size:14px">把仓库链接和一段提示词交给能运行命令的 AI 助手，再把旧代码、改写后的代码给它。看中文报告就行。</p><p style="margin-bottom:0"><a href="#prompt">复制提示词 →</a></p></div>
+    <div class="panel"><h3>用 AI 改过代码</h3><p style="font-size:14px">怕它悄悄改坏边界情况？让原版提前出卷；改完拿同一张卷验收。</p><p style="margin-bottom:0"><a href="https://github.com/MCSA233/oracle-forge/blob/main/docs/USE_WITH_AI.md">完整使用说明 →</a></p></div>
+    <div class="panel"><h3>会写代码</h3><p style="font-size:14px">命令行 + MCP + Agent Skill，零依赖，Node 24。完整验证链和红队审计记录都在仓库里。</p><p style="margin-bottom:0"><a href="https://github.com/MCSA233/oracle-forge#readme">English README →</a></p></div>
+  </div>
+</section>
+
+<section id="prompt">
+  <h2 class="sec">完全不懂代码？把这段话复制给 AI</h2>
+  <div class="panel">
+    <div class="copyrow"><h3>中文提示词（附上你的旧代码和改后代码）</h3><button class="copybtn" id="copy">复制提示词</button></div>
+    <pre id="promptText">请阅读 https://github.com/MCSA233/oracle-forge 的 README.zh-CN.md 和 skills/oracle-forge/SKILL.md。
+请按 Oracle Forge 流程，帮我给「旧代码」和「AI 改后的代码」做行为验收：
+1. 先用旧代码生成并封存考卷（不要修改旧代码；judge 开始后不要重新 seal）。
+2. 用同一张考卷给新代码判分。
+3. 用中文解释：过了几题、第一处分叉、最小反例是什么。
+4. 失败时先看反例，不要直接替我改代码。
+旧代码：<贴这里>
+新代码：<贴这里></pre>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 0">需要能运行命令的 AI 助手（DeepSeek Harness、Claude Code、Cursor 等）。更完整的中英文提示词：<a href="https://github.com/MCSA233/oracle-forge/blob/main/docs/USE_WITH_AI.md">docs/USE_WITH_AI.md</a></p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec">它是什么 / 不是什么</h2>
+  <div class="two">
+    <div class="panel"><h3>它是</h3><ul class="clean"><li>开源的<strong>开发者工具</strong>，给 AI 改写的代码做行为验收</li><li>让原版先出题、封答案，再判候选是否行为一致</li><li>找出最小反例；没有 LLM 裁判</li><li>本地运行、零第三方依赖、Node 24+</li></ul></div>
+    <div class="panel"><h3>它不是</h3><ul class="clean"><li>不是自动改代码的 AI</li><li>不是“证明永远等价”；PASS 只对封好的题负责</li><li>不是安全沙箱，也不测网络/副作用/耗时</li><li>不是“让另一个 AI 说它没问题”</li></ul></div>
+  </div>
+  <div class="quote" style="margin-top:18px"><strong>记住：PASS_ON_SEALED_EXAM ≠ 证明等价。</strong> 它表示这 60 道封存的题全对；没覆盖的输入仍可能分叉。每个报告都带着这句话。</div>
+</section>
+
+<section>
+  <h2 class="sec">为什么可以信它？</h2>
+  <div class="panel">
+    <div class="steps" style="grid-template-columns:repeat(5,1fr)">
+      <div class="step"><div class="n">测试</div><b>38 / 38</b><p>单测 + CLI + MCP + 回归</p></div>
+      <div class="step"><div class="n">代码</div><b>936 → 461 行</b><p>核心源码比 v0.1 少 50.7%</p></div>
+      <div class="step"><div class="n">检测</div><b>200/200 × 2</b><p>两个 fixture 的 200 seeds 都找到分叉（合成小样本）</p></div>
+      <div class="step"><div class="n">CI</div><b>Ubuntu + Windows</b><p>Node 24 完整验证链通过</p></div>
+      <div class="step"><div class="n">红队</div><b>2 轮独立复核</b><p>v0.1 问题全修；v0.2 PASS</p></div>
+    </div>
+    <p style="margin:16px 0 0;font-size:14px">完整账本：<a href="https://github.com/MCSA233/oracle-forge/blob/main/docs/PROGRESS.md">PROGRESS</a> · <a href="https://github.com/MCSA233/oracle-forge/blob/main/docs/RED_TEAM.md">红队</a> · <a href="https://github.com/MCSA233/oracle-forge/blob/main/docs/THREAT_MODEL.md">限制</a></p>
+  </div>
+</section>
+
+<footer><span>Oracle Forge（行为考卷）· MIT · 用原版做标准答案，不用 LLM 当裁判</span><span><a href="https://github.com/MCSA233/oracle-forge">GitHub</a> · <a href="https://github.com/MCSA233/oracle-forge/releases/latest">Release</a> · <a href="https://github.com/MCSA233/oracle-forge/issues">反馈</a></span></footer>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('copy'), text=document.getElementById('promptText');
+  if(!btn||!text) return;
+  btn.addEventListener('click', function(){
+    var value=text.textContent;
+    function ok(){ btn.textContent='已复制 ✓'; btn.classList.add('done'); setTimeout(function(){ btn.textContent='复制提示词'; btn.classList.remove('done'); }, 2500); }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(value).then(ok, fallback); } else { fallback(); }
+    function fallback(){ var r=document.createRange(); r.selectNodeContents(text); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); try{ document.execCommand('copy'); ok(); }catch(e){ btn.textContent='请手动选择复制'; } }
+  });
+})();
+</script>
+</body>
+</html>

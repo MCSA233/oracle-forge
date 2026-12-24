@@ -1,8 +1,10 @@
 # Oracle Forge
 
+**English** · [简体中文](README.zh-CN.md) · [网页版介绍 / live explainer](https://MCSA233.github.io/oracle-forge/)
+
 ![Oracle Forge — seal the original's behavior before any rewrite](docs/hero.svg)
 
-[![CI](https://github.com/MCSA233/oracle-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/MCSA233/oracle-forge/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/MCSA233/oracle-forge)](https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/MCSA233/oracle-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/MCSA233/oracle-forge/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/MCSA233/oracle-forge)](https://github.com/MCSA233/oracle-forge/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Seal the original's behavior before any rewrite.**
 
@@ -10,7 +12,9 @@
 
 Oracle Forge turns an existing implementation into a **sealed behavioral exam**: a finite set of generated boundary inputs plus the original's recorded outputs, bound by a SHA-256 seal. Any AI rewrite, migration, upgrade or port can then sit that exam. The first mismatch is shrunk into a minimal counterexample — and the verdict is never an LLM's opinion.
 
-**Status: v0.2.2 (2026-12-24) — public on GitHub: [MCSA233/oracle-forge](https://github.com/MCSA233/oracle-forge). Not published to npm.** Oracle Forge. v0.2 cut the runtime source in half; v0.2.1 fixes a raw-number spoofing edge found in review.
+**Status: v0.3.0 (2026-12-24) — public on GitHub: [MCSA233/oracle-forge](https://github.com/MCSA233/oracle-forge). Not published to npm.** v0.3 adds a plain-language onboarding layer (Chinese guide, live explainer, AI prompt, one-click demo). v0.2 cut the runtime source in half; v0.2.1 fixed a raw-number spoofing edge.
+
+**New here, or not a coder?** Start with the [中文白话说明](README.zh-CN.md) or the [live explainer](https://MCSA233.github.io/oracle-forge/), see the [real-run report](docs/demo-report.html), or copy the [AI prompt](docs/USE_WITH_AI.md) and let a coding agent do the work. On Windows, double-click **一键体验.bat** to run both demos.
 
 ---
 
@@ -205,16 +209,17 @@ We checked these neighbors before building; this is a new combination, not a wra
 - CSV fixture detection sweep: across 200 deterministic generator seeds (60 cases each), 200/200 exams contained at least one divergence (median first mismatch 12 chars). Bounded micro-benchmark only — see [docs/detection-eval.txt](docs/detection-eval.txt).
 - Second demo (structured config object): 7/60 divergences found, 56 → 2 char shrink; fixed candidate PASS 60/60. Transcript: [docs/demo2-output.txt](docs/demo2-output.txt).
 - Config fixture detection sweep: across 200 generator seeds (60 cases each), 200/200 had at least one divergence; median first mismatch 58 chars. Bounded micro-benchmark only — [docs/detection-eval-config.txt](docs/detection-eval-config.txt).
-- One-command verification chain: **node scripts/verify.mjs** → 38 tests, LOC gate, 2 detection sweeps, visual checks, 2 demos. Passes locally and on GitHub Actions (ubuntu-latest + windows-latest, Node 24; [full-chain run](https://github.com/MCSA233/oracle-forge/actions/runs/51499850697)).
+- One-command verification chain: **node scripts/verify.mjs** → 38 tests, LOC gate, links/docs check, 2 detection sweeps, visual checks, 2 demos. Passes locally and on GitHub Actions (ubuntu-latest + windows-latest, Node 24; [full-chain run](https://github.com/MCSA233/oracle-forge/actions/runs/51499850697)).
 - LOC gate: **PASS** — nonblank source 936 → 461 (49.3% of v0.1), total lines 1009 → 493 (48.9%). Run node scripts/loc.mjs --check. See [docs/LOC.md](docs/LOC.md).
 
-## What changed in v0.2 / v0.2.1 / v0.2.2
+## What changed (v0.2 → v0.3.0)
 
 CLI commands, exit codes, report shape and MCP API are unchanged. Runtime source: **461 nonblank lines = 49.3% of v0.1** (936 → 461; total lines 1009 → 493). Help text and MCP schemas moved out of JS into docs; tree helpers became shared; duplicate branches collapsed. Full ledger: [docs/LOC.md](docs/LOC.md).
 
 - v0.2.0: same-feature half-size rewrite (456 nonblank). All 36 original tests pass; same demo seal hash and shrink result.
 - v0.2.1: replaced collision-prone $number marker with JSON.rawJSON; adds 1 spoof test (37 total).
 - v0.2.2: restores object/array mutation branches lost in v0.2 (swap, truncate, nest, seed-derived keys); adds 1 regression test (38 total); 461 nonblank.
+- v0.3.0: accessibility layer for non-coders (README.zh-CN, docs/index.html, docs/USE_WITH_AI, 一键体验.bat, AGENTS.md, llms.txt, local link checker). No core runtime change: 461 nonblank, 38 tests, CLI/MCP contract unchanged except version.
 
 Honest scope: structured object/array seeds now again get swap/truncate/nest/seed-derived-key mutations, but the RNG path differs from v0.1 (no byte-identical case sequence); determinism within a version is the contract. Internal src/* exports are not a public API promise. 
 ## Repository map
@@ -230,26 +235,32 @@ Honest scope: structured object/array seeds now again get swap/truncate/nest/see
 - examples/01-csv-escape/ — string-input CSV quote bug fixture
 - examples/02-config-normalize/ — structured object/default bug fixture (v0.2.2 mutation breadth)
 - tests/ — 38 tests + fixtures
+- README.zh-CN.md — plain Chinese guide; docs/index.html — friendly landing page (GitHub Pages)
+- docs/USE_WITH_AI.md — copy-paste prompts for non-coders; AGENTS.md + llms.txt — agent discoverability
+- 一键体验.bat — Windows double-click launcher for both demos
+- scripts/check-links.mjs — local link gate
 - docs/ — SPEC, THREAT_MODEL, PLAN, PROGRESS, RED_TEAM (+ V0.2), LOC, demo transcript
 
-## Roadmap (after v0.2)
+## Roadmap (after v0.3)
 
-- v0.3: HTTP adapter; --repeat stability check; config-based runners without shell quoting; auto-harvest seeds; extend structured-seed mutation coverage; internal export compatibility.
-- v0.4: GitHub Action that seals on the base commit and judges candidates; public “sealed exams” for popular rewrites.
-- Later: coverage-guided input generation, stateful adapters, multi-language examples, Windows-friendly binary distribution.
+- v0.4: HTTP adapter; --repeat stability check; config-based runners without shell quoting; auto-harvest seeds; extend structured-seed mutation coverage.
+- Later: GitHub Action that seals on the base commit and judges candidates; public “sealed exams” for popular rewrites; coverage-guided generation; stateful adapters; multi-language examples.
 - Not planned: a model-based judge, hosted data collection, claims of formal equivalence.
 
 ## Community
 
+- [README.zh-CN.md](README.zh-CN.md) — 给普通人的白话入口；[docs/USE_WITH_AI.md](docs/USE_WITH_AI.md) — 让 AI 替你跑的提示词
+- [docs/index.html](docs/index.html) — friendly landing page (GitHub Pages: https://MCSA233.github.io/oracle-forge/)
 - [CONTRIBUTING.md](CONTRIBUTING.md) — invariants, verification commands, good first issues
 - [SECURITY.md](SECURITY.md) — private reports; threat model
 - [docs/LAUNCH.md](docs/LAUNCH.md) — launch kit and public launch record
 - [docs/demo-report.html](docs/demo-report.html) — shareable real-run report
+- If this saves you from one silent rewrite bug, star the repo or share the real-run report so others can find it.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-## Naming
+## Naming and status
 
-"Oracle Forge" is a working name (a tiny unrelated 0★ repo uses a similar name; no npm publish yet). We will check npm/GitHub availability and rename before any public launch. We will not fabricate stars, users, benchmarks, or "production-ready" claims.
+Oracle Forge is a public open-source project: an **open-source developer tool** for behavioral verification of AI rewrites (differential testing). “Oracle” here means the original implementation is the source of expected behavior — not Oracle Corporation. Author display name: A2ZH (GitHub login MCSA233). No npm publication yet; no fabricated stars, users, benchmarks, or “production-ready” claims.

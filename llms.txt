@@ -1,0 +1,13 @@
+# Oracle Forge (行为考卷)
+
+> Seal the original's behavior before any rewrite. Give AI rewrites a finite, SHA-256-sealed behavioral exam; shrink the first mismatch into a minimal counterexample. No LLM judge.
+
+- Repository: https://github.com/MCSA233/oracle-forge
+- Plain Chinese guide: https://github.com/MCSA233/oracle-forge/blob/main/README.zh-CN.md
+- Friendly landing page: https://MCSA233.github.io/oracle-forge/
+- Real-run report: https://MCSA233.github.io/oracle-forge/demo-report.html
+- Agent Skill (how to use it): https://github.com/MCSA233/oracle-forge/blob/main/skills/oracle-forge/SKILL.md
+- Use it with a non-coder: https://github.com/MCSA233/oracle-forge/blob/main/docs/USE_WITH_AI.md
+- What it is not: docs/THREAT_MODEL.md. PASS_ON_SEALED_EXAM is NOT proof of equivalence.
+- Stack: Node >= 24, zero third-party dependencies, CLI + MCP + Skill + two runnable demos.
+- Authors: A2ZH (display name; GitHub login MCSA233). License: MIT.

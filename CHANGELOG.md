@@ -1,6 +1,16 @@
 # Changelog
 
-Public release: [v0.2.2](https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2) — 2026-12-24.
+Public releases: [v0.3.0](https://github.com/MCSA233/oracle-forge/releases/tag/v0.3.0) · [v0.2.2](https://github.com/MCSA233/oracle-forge/releases/tag/v0.2.2).
+
+## v0.3.0 — 2026-12-24
+
+Accessible onboarding for non-coders. No core runtime change: 461 nonblank, 38 tests, same CLI/MCP contract except the version string.
+
+- Add README.zh-CN.md: plain-language Chinese guide (what it is, what to call it, 3 ways to use it, how to read verdicts, FAQ).
+- Add docs/index.html: friendly live explainer with copy-the-prompt button (GitHub Pages); add docs/USE_WITH_AI.md with copy-paste Chinese/English AI-agent prompts.
+- Add 一键体验.bat (Windows double-click runs both demos), AGENTS.md and llms.txt for AI discoverability, and a plain-language mode note in skills/oracle-forge/SKILL.md.
+- Add scripts/check-links.mjs local link gate and extend visual checks; docs updated; repo About/topics/homepage refreshed.
+- README top adds a “new here / not a coder?” route; old “working name / will rename” text replaced with the public naming and status.
 
 ## v0.2.2 — 2026-12-24
 
