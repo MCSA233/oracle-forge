@@ -6,6 +6,7 @@
 - Plain Chinese guide: https://github.com/MCSA233/oracle-forge/blob/main/README.zh-CN.md
 - Friendly landing page: https://MCSA233.github.io/oracle-forge/
 - Real-run report: https://MCSA233.github.io/oracle-forge/demo-report.html
+- 30-second no-install mini exam (real CSV demo numbers; try one double quote): https://MCSA233.github.io/oracle-forge/#mini-exam
 - Agent Skill (how to use it): https://github.com/MCSA233/oracle-forge/blob/main/skills/oracle-forge/SKILL.md
 - Use it with a non-coder: https://github.com/MCSA233/oracle-forge/blob/main/docs/USE_WITH_AI.md
 - What it is not: docs/THREAT_MODEL.md. PASS_ON_SEALED_EXAM is NOT proof of equivalence.
