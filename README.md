@@ -266,3 +266,11 @@ MIT. See [LICENSE](LICENSE).
 ## Naming and status
 
 Oracle Forge is a public open-source project: an **open-source developer tool** for behavioral verification of AI rewrites (differential testing). “Oracle” here means the original implementation is the source of expected behavior — not Oracle Corporation. Author display name: A2ZH (GitHub login MCSA233). No npm publication yet; no fabricated stars, users, benchmarks, or “production-ready” claims.
+
+
+## More tools from the same maker (2026-12-24)
+
+- **[稳不稳 WenBuWen](https://mcsa233.github.io/wenbuwen/)** ([source](https://github.com/MCSA233/wenbuwen)) — Does your data claim survive reasonable analysis choices? A zero-install, Chinese, browser-only multiverse / specification-curve check for a CSV: every covariate subset × outlier policy, 128 specs, and the single choice that most changes significance.
+- **[一票翻盘 FlipOne](https://mcsa233.github.io/flipone/)** ([source](https://github.com/MCSA233/flipone)) — How many data points away is your significant result from flipping? A zero-install Welch t-test fragility check: drop one row, swap one group, or change one observed value; every candidate is re-verified from raw data.
+
+Both are local-first, zero-dependency, simulated-data demos; not externally validated. OracleForge is still maintained — these are sibling statistical-literacy tools, not replacements.
